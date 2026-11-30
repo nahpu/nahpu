@@ -18,6 +18,7 @@ const controlledVocabularyPrefKeys = [
   datumPrefKey,
   collActivityPrefKey,
   collMethodPrefKey,
+  collMethodPaleoPrefKey,
   collRolePrefKey,
   specimenTypePrefKey,
   treatmentPrefKey,
@@ -68,6 +69,9 @@ final effectiveUserDefinedFieldProvider = FutureProvider.autoDispose
           database,
         ).getDistinctPrimaryActivities(),
         collMethodPrefKey => await CollEffortQuery(
+          database,
+        ).getDistinctMethods(),
+        collMethodPaleoPrefKey => await CollEffortQuery(
           database,
         ).getDistinctMethods(),
         collRolePrefKey => await CollPersonnelQuery(

@@ -34,6 +34,8 @@ class UtilityServices extends AppServices {
         return await CoordinateQuery(dbAccess).getDistinctDatums();
       case collMethodPrefKey:
         return await CollEffortQuery(dbAccess).getDistinctMethods();
+      case collMethodPaleoPrefKey:
+        return await CollEffortQuery(dbAccess).getDistinctMethods();
       case collRolePrefKey:
         return await CollPersonnelQuery(dbAccess).getDistinctRoles();
       case specimenTypePrefKey:
@@ -153,6 +155,8 @@ class UtilityServices extends AppServices {
       case datumPrefKey:
         return 'coordinate::datum';
       case collMethodPrefKey:
+        return 'collEffort::method';
+      case collMethodPaleoPrefKey:
         return 'collEffort::method';
       case collRolePrefKey:
         return 'collPersonnel::role';

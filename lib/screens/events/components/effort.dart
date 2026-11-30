@@ -6,6 +6,7 @@ import 'package:nahpu/screens/shared/layout/layout.dart';
 import 'package:nahpu/services/events/collevent_services.dart';
 import 'package:nahpu/services/types/controllers.dart';
 import 'package:nahpu/services/types/events.dart';
+import 'package:nahpu/services/types/specimens.dart';
 import 'package:nahpu/services/providers/collevents.dart';
 import 'package:nahpu/services/providers/settings.dart';
 import 'package:nahpu/services/settings/controlled_vocabulary_services.dart';
@@ -493,8 +494,18 @@ class CollectionMethods extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isPaleoCatalogFmt = ref
+        .watch(catalogFmtNotifierProvider)
+        .when(
+          data: (format) => format == CatalogFmt.paleontology,
+          loading: () => false,
+          error: (_, _) => false,
+        );
+    final methodPrefKey = isPaleoCatalogFmt
+        ? collMethodPaleoPrefKey
+        : collMethodPrefKey;
     return ref
-        .watch(effectiveUserDefinedFieldProvider(collMethodPrefKey))
+        .watch(effectiveUserDefinedFieldProvider(methodPrefKey))
         .when(
           data: (data) {
             final options = includeCurrentVocabularyValue(data, ctr.methodCtr);

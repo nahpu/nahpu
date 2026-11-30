@@ -4,6 +4,7 @@ import 'package:nahpu/screens/settings/common.dart';
 import 'package:nahpu/services/providers/settings.dart';
 import 'package:nahpu/screens/settings/records/controlled_vocabulary.dart';
 import 'package:nahpu/services/types/events.dart';
+import 'package:nahpu/services/types/specimens.dart';
 
 class _EnvironmentalDataFieldCategory {
   const _EnvironmentalDataFieldCategory({
@@ -55,40 +56,54 @@ const _environmentalDataFieldCategories = [
   ),
 ];
 
-class CollEventSelection extends StatefulWidget {
+class CollEventSelection extends ConsumerStatefulWidget {
   const CollEventSelection({super.key});
 
   @override
-  State<CollEventSelection> createState() => _CollEventSelectionState();
+  ConsumerState<CollEventSelection> createState() => _CollEventSelectionState();
 }
 
-class _CollEventSelectionState extends State<CollEventSelection> {
+class _CollEventSelectionState extends ConsumerState<CollEventSelection> {
   @override
   Widget build(BuildContext context) {
+    final isPaleoCatalogFmt = ref
+        .watch(catalogFmtNotifierProvider)
+        .when(
+          data: (format) => format == CatalogFmt.paleontology,
+          loading: () => false,
+          error: (_, _) => false,
+        );
     return Scaffold(
       appBar: AppBar(title: const Text('Collection event settings')),
       body: SafeArea(
         child: CommonSettingList(
-          sections: const [
-            ControlledVocabularySetting(
+          sections: [
+            const ControlledVocabularySetting(
               title: 'Primary activities',
               typePrefKey: collActivityPrefKey,
               fmtPrefKey: collActivityFmtPrefKey,
               typeName: 'primary activity',
             ),
-            ControlledVocabularySetting(
-              title: 'Collection methods',
-              typePrefKey: collMethodPrefKey,
-              fmtPrefKey: collMethodFmtPrefKey,
-              typeName: 'collection method',
-            ),
-            ControlledVocabularySetting(
+            isPaleoCatalogFmt
+                ? const ControlledVocabularySetting(
+                    title: 'Collection methods',
+                    typePrefKey: collMethodPaleoPrefKey,
+                    fmtPrefKey: collMethodPaleoFmtPrefKey,
+                    typeName: 'collection method',
+                  )
+                : const ControlledVocabularySetting(
+                    title: 'Collection methods',
+                    typePrefKey: collMethodPrefKey,
+                    fmtPrefKey: collMethodFmtPrefKey,
+                    typeName: 'collection method',
+                  ),
+            const ControlledVocabularySetting(
               title: 'Personnel roles',
               typePrefKey: collRolePrefKey,
               fmtPrefKey: collRoleFmtPrefKey,
               typeName: 'personnel role',
             ),
-            EnvironmentalDataFieldSettings(),
+            const EnvironmentalDataFieldSettings(),
           ],
         ),
       ),

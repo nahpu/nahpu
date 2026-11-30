@@ -49,6 +49,8 @@ const String datumPrefKey = 'datums';
 const String datumFmtPrefKey = 'datumFmt';
 const String collMethodPrefKey = 'collEventMethods';
 const String collMethodFmtPrefKey = 'collEventMethodFmt';
+const String collMethodPaleoPrefKey = 'collPaleoEventMethods';
+const String collMethodPaleoFmtPrefKey = 'collPaleoEventMethodFmt';
 const String collActivityPrefKey = 'collEventActivities';
 const String collActivityFmtPrefKey = 'collEventActivityFmt';
 const String collRolePrefKey = 'collPersonnelRoles';
@@ -204,6 +206,8 @@ List<String> getDefaultOptionsList(String prefKey) {
       return defaultDatums;
     case collMethodPrefKey:
       return defaultCollMethods;
+    case collMethodPaleoPrefKey:
+      return defaultPaleoCollMethods;
     case collActivityPrefKey:
       return defaultCollActivities;
     case collRolePrefKey:
