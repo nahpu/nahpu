@@ -166,6 +166,7 @@ class RecordExchangeDatabase extends AppServices {
   ) => nahpu_db.SiteAttributeCompanion(
     siteID: db.Value(siteId),
     habitatType: db.Value(optionalString(json['habitatType'])),
+    microhabitat: db.Value(optionalString(json['microhabitat'])),
     habitatCondition: db.Value(optionalString(json['habitatCondition'])),
     habitatDescription: db.Value(optionalString(json['habitatDescription'])),
     canopyCover: db.Value(optionalString(json['canopyCover'])),

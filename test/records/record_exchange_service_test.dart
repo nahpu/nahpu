@@ -96,6 +96,8 @@ void main() {
             projectUuid: Value('project-a'),
             siteID: Value('Camp A'),
             leadStaffId: Value('person-a'),
+            startDate: Value('2025-06-02'),
+            endDate: Value('2025-06-04'),
           ),
         );
     await database
@@ -104,6 +106,7 @@ void main() {
           SiteAttributeCompanion(
             siteID: Value(sourceSite),
             habitatType: const Value('Forest'),
+            microhabitat: const Value('Leaf litter'),
             habitatCondition: const Value('Intact'),
             habitatDescription: const Value('Lowland rainforest'),
             canopyCover: const Value('75%'),
@@ -117,6 +120,10 @@ void main() {
             nameId: const Value('GPS 1'),
             decimalLatitude: const Value(12.3),
             decimalLongitude: const Value(-45.6),
+            endDecimalLatitude: const Value(12.4),
+            endDecimalLongitude: const Value(-45.7),
+            minimumDepthInMeters: const Value(8),
+            maximumDepthInMeters: const Value(15),
           ),
         );
     final sourceData = await AssociatedDataQuery(database)
@@ -143,10 +150,13 @@ void main() {
     expect(importedSite.siteID, 'Camp A');
     expect(importedSite.projectUuid, 'project-a');
     expect(importedSite.leadStaffId, 'person-a');
+    expect(importedSite.startDate, '2025-06-02');
+    expect(importedSite.endDate, '2025-06-04');
     final importedAttribute = await (database.select(
       database.siteAttribute,
     )..where((row) => row.siteID.equals(result.recordId))).getSingle();
     expect(importedAttribute.habitatType, 'Forest');
+    expect(importedAttribute.microhabitat, 'Leaf litter');
     expect(importedAttribute.habitatCondition, 'Intact');
     expect(importedAttribute.habitatDescription, 'Lowland rainforest');
     expect(importedAttribute.canopyCover, '75%');
@@ -156,6 +166,10 @@ void main() {
     )..where((row) => row.siteID.equals(result.recordId))).get();
     expect(coordinates, hasLength(1));
     expect(coordinates.single.decimalLatitude, 12.3);
+    expect(coordinates.single.endDecimalLatitude, 12.4);
+    expect(coordinates.single.endDecimalLongitude, -45.7);
+    expect(coordinates.single.minimumDepthInMeters, 8);
+    expect(coordinates.single.maximumDepthInMeters, 15);
     expect(
       await AssociatedDataQuery(
         database,
