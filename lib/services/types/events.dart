@@ -14,6 +14,12 @@ const List<String> defaultCollMethods = [
   'Other',
 ];
 
+const List<String> defaultPaleoCollMethods = [
+  'Surface collected',
+  'Excavation',
+  'Core sample',
+];
+
 const List<String> defaultCollActivities = [
   'Collecting',
   'Recording',
