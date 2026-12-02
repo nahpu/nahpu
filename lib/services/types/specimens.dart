@@ -271,6 +271,12 @@ const List<String> defaultTreatment = [
   'DMSO',
 ];
 
+const List<String> defaultPreparationMethod = [
+  'Gluing',
+  'Etching',
+  'Cutting',
+];
+
 const List<String> priorityType = [
   'Alcohol',
   'Formalin',

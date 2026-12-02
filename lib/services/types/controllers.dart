@@ -1737,6 +1737,28 @@ class ParasiteFormCtrModel {
   }
 }
 
+class PreparationHistoryCtrModel {
+  PreparationHistoryCtrModel({
+    required this.prepMethodCtr,
+    required this.prepDateCtr,
+    required this.prepNoteCtr,
+  });
+  String? prepMethodCtr;
+  DateEditingController prepDateCtr;
+  TextEditingController prepNoteCtr;
+
+  factory PreparationHistoryCtrModel.empty() => PreparationHistoryCtrModel(
+    prepMethodCtr: null,
+    prepDateCtr: DateEditingController(),
+    prepNoteCtr: TextEditingController(),
+  );
+
+  void dispose() {
+    prepDateCtr.dispose();
+    prepNoteCtr.dispose();
+  }
+}
+
 class AngularCoordinateCtrModel {
   AngularCoordinateCtrModel({
     required this.degreesCtr,
