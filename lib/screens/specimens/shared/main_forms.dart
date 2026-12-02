@@ -87,7 +87,7 @@ class MainFormsState extends ConsumerState<MainForms> {
                       PreparationHistoryFields(
                         specimenUuid: widget.specimenUuid,
                         useHorizontalLayout: useHorizontalLayout,
-                      )
+                      ),
                   ],
                 ),
               ],
