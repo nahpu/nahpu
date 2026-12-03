@@ -1107,7 +1107,7 @@
   "sharedClearDirectory": "Limpar diretório",
   "sharedNoFolderChosen": "Nenhuma pasta escolhida. A exportação vai para o armazenamento do app NAHPU — procure uma pasta para salvá-la onde preferir.",
   "sharedShareAfterExport": "Compartilhar após exportar",
-  "sharedTemporaryExportNote": "O NAHPU mantém o arquivo só até a próxima exportação. Compartilhe-o para salvar uma cópia em Arquivos, enviá-lo a outro app ou colocá-lo em uma pasta na nuvem.",
+  "sharedTemporaryExportNote": "Esta cópia exportada é apagada na próxima exportação. Compartilhe-a para guardá-la. Os arquivos do projeto não mudam.",
   "sharedEntireDatabaseContents": "Conteúdo completo do banco de dados",
   "sharedBackupSizeBeforeCompression": "Tamanho do backup antes da compactação",
   "sharedWizardStepChip": "{number}. {label}",

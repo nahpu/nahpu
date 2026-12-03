@@ -1107,7 +1107,7 @@
   "sharedClearDirectory": "Hapus pilihan direktori",
   "sharedNoFolderChosen": "Belum ada folder yang dipilih. Ekspor masuk ke penyimpanan aplikasi NAHPU — telusuri folder untuk menyimpannya di tempat pilihan Anda.",
   "sharedShareAfterExport": "Bagikan setelah ekspor",
-  "sharedTemporaryExportNote": "NAHPU menyimpan berkas hanya sampai ekspor berikutnya. Bagikan untuk menyimpan salinan di Files, mengirimnya ke aplikasi lain, atau menaruhnya di folder cloud.",
+  "sharedTemporaryExportNote": "Salinan hasil ekspor ini dihapus pada ekspor berikutnya. Bagikan untuk menyimpannya. Berkas proyek Anda tetap utuh.",
   "sharedEntireDatabaseContents": "Seluruh isi basis data",
   "sharedBackupSizeBeforeCompression": "Ukuran cadangan sebelum kompresi",
   "sharedWizardStepChip": "{number}. {label}",
