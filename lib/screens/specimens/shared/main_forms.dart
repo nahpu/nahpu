@@ -14,6 +14,7 @@ import 'package:nahpu/screens/specimens/fossils/attributes.dart';
 import 'package:nahpu/screens/specimens/shared/capture_records.dart';
 import 'package:nahpu/screens/specimens/shared/general_records.dart';
 import 'package:nahpu/screens/specimens/shared/media.dart';
+import 'package:nahpu/screens/specimens/shared/preparation_history.dart';
 import 'package:nahpu/screens/specimens/shared/specimen_parts.dart';
 import 'package:nahpu/screens/specimens/shared/taxonomy.dart';
 import 'package:nahpu/styles/catalog_pages.dart';
@@ -81,6 +82,11 @@ class MainFormsState extends ConsumerState<MainForms> {
                         specimenUuid: widget.specimenUuid,
                         useHorizontalLayout: useHorizontalLayout,
                         specimenCtr: widget.specimenCtr,
+                      ),
+                    if (isPaleoCatalogFmt)
+                      PreparationHistoryFields(
+                        specimenUuid: widget.specimenUuid,
+                        useHorizontalLayout: useHorizontalLayout,
                       ),
                   ],
                 ),
