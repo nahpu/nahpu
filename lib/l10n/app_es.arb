@@ -1107,7 +1107,7 @@
   "sharedClearDirectory": "Borrar directorio",
   "sharedNoFolderChosen": "No se eligió ninguna carpeta. La exportación se guarda en el almacenamiento de la aplicación NAHPU; examine para elegir otra carpeta.",
   "sharedShareAfterExport": "Compartir después de exportar",
-  "sharedTemporaryExportNote": "NAHPU conserva el archivo solo hasta la próxima exportación. Compártalo para guardar una copia en Archivos, enviarlo a otra aplicación o ponerlo en una carpeta en la nube.",
+  "sharedTemporaryExportNote": "Esta copia exportada se elimina en la próxima exportación. Compártala para conservarla. Los archivos del proyecto no cambian.",
   "sharedEntireDatabaseContents": "Contenido completo de la base de datos",
   "sharedBackupSizeBeforeCompression": "Tamaño de la copia de seguridad antes de comprimir",
   "sharedWizardStepChip": "{number}. {label}",

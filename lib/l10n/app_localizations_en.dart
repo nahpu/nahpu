@@ -4234,7 +4234,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedTemporaryExportNote =>
-      'NAHPU keeps the file only until your next export. Share it to save a copy in Files, send it to another app, or put it in a cloud folder.';
+      'This exported copy is cleared at your next export. Share it to keep it. Your project files stay unchanged.';
 
   @override
   String get sharedEntireDatabaseContents => 'Entire database contents';

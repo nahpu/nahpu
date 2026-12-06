@@ -4283,7 +4283,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sharedTemporaryExportNote =>
-      'NAHPU conserva el archivo solo hasta la próxima exportación. Compártalo para guardar una copia en Archivos, enviarlo a otra aplicación o ponerlo en una carpeta en la nube.';
+      'Esta copia exportada se elimina en la próxima exportación. Compártala para conservarla. Los archivos del proyecto no cambian.';
 
   @override
   String get sharedEntireDatabaseContents =>

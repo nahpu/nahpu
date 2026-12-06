@@ -310,7 +310,7 @@ void main() {
       expect(find.text('Share after export'), findsOneWidget);
       expect(find.text('Browse'), findsNothing);
       expect(
-        find.textContaining('only until your next export'),
+        find.textContaining('cleared at your next export'),
         findsOneWidget,
       );
     });

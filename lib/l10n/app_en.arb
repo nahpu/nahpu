@@ -1508,7 +1508,7 @@
   "@sharedClearDirectory": {"description": "Clears the chosen folder; does not delete files."},
   "sharedNoFolderChosen": "No folder chosen. The export goes to NAHPU app storage — browse to a folder to put it somewhere you choose.",
   "sharedShareAfterExport": "Share after export",
-  "sharedTemporaryExportNote": "NAHPU keeps the file only until your next export. Share it to save a copy in Files, send it to another app, or put it in a cloud folder.",
+  "sharedTemporaryExportNote": "This exported copy is cleared at your next export. Share it to keep it. Your project files stay unchanged.",
   "sharedEntireDatabaseContents": "Entire database contents",
   "sharedBackupSizeBeforeCompression": "Backup size before compression",
   "sharedWizardStepChip": "{number}. {label}",

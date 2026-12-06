@@ -4189,7 +4189,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sharedTemporaryExportNote =>
-      'NAHPU menyimpan berkas hanya sampai ekspor berikutnya. Bagikan untuk menyimpan salinan di Files, mengirimnya ke aplikasi lain, atau menaruhnya di folder cloud.';
+      'Salinan hasil ekspor ini dihapus pada ekspor berikutnya. Bagikan untuk menyimpannya. Berkas proyek Anda tetap utuh.';
 
   @override
   String get sharedEntireDatabaseContents => 'Seluruh isi basis data';
