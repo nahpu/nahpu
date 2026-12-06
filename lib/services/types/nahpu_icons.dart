@@ -1,6 +1,6 @@
 // GENERATED CODE - EDIT WITH CAUTION!!!
 
-// See https://github.com/nahpu/nahpu-icon-generator for more information.
+// See https://github.com/nahpu/sika for more information.
 // Use the repo to generate more icons and update here.
 
 import 'package:flutter/widgets.dart';

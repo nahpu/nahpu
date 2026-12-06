@@ -39,4 +39,6 @@ Preserve user changes and avoid unrelated refactors. Always write the product na
 
 The bundled Cookbook under `assets/docs/cookbook/` is generated from the `nahpu-docs` how-to recipes; Day One lives only on the website. Edit the website copy, then run `dart run tool/sync_cookbook.dart --docs-root ../nahpu-docs --write`; never hand-edit files under `assets/docs/cookbook/`. `assets/docs/info/` is app-only and is edited here.
 
+The `NahpuIcons` font (`assets/fonts/nahpu_font.ttf`) and `lib/services/types/nahpu_icons.dart` are generated together by `sika icons build` in the `sika` repo, as are the catalog-format SVGs (`sika icons catalog`) and store screenshots (`sika mockup compose`). Never hand-edit the font or Dart class; regenerate and replace both.
+
 Any change to `lib/services/database/tables.drift` must also update the mirrored `crates/nahpu_db/schema/tables.drift` in `nahpu_api`. Review every added, removed, or renamed table and column in `nahpu_dwc`, update its schema-field classifications and tests, and update the Darwin Core audit in the Persistence data documentation in the same change.

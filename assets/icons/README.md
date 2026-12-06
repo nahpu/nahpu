@@ -6,7 +6,7 @@ Every SVG directly in this directory is bundled with the app (`pubspec.yaml` →
 These are separate from the **icon font**. `NahpuIcons`
 (`assets/fonts/nahpu_font.ttf`, `lib/services/types/nahpu_icons.dart`) is built
 from its own 24-grid sources in the
-[nahpu-icon-generator](https://github.com/nahpu/nahpu-icon-generator) repo and
+[sika](https://github.com/nahpu/sika) repo (`sika icons build`) and
 rendered with `Icon(...)` rather than `SvgPicture`. Only the built `.ttf` and the
 generated Dart class live here — never the font's SVG sources. The two grids are
 not interchangeable: the font is 24x24 at stroke 2, these are 48x48 at stroke 3.
