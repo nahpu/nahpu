@@ -73,7 +73,7 @@ void main() {
       expect(find.text('Select directory'), findsNothing);
       expect(find.text('Share after export'), findsOneWidget);
       expect(
-        find.textContaining('only until your next export'),
+        find.textContaining('cleared at your next export'),
         findsOneWidget,
       );
     });

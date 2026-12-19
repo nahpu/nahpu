@@ -1,12 +1,27 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:nahpu/styles/design_tokens.dart';
 import 'package:qr/qr.dart';
+import 'package:nahpu/services/localization/l10n.dart';
+
+/// Whether this platform can scan codes with the camera.
+///
+/// Mirrors the platforms `mobile_scanner` implements. A supported device
+/// without a camera still opens the scanner, which then shows
+/// [ScannerCameraError] instead of a preview.
+bool get supportsCameraScanning =>
+    kIsWeb ||
+    switch (defaultTargetPlatform) {
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.macOS => true,
+      _ => false,
+    };
 
 enum ScannerMode { qr, barcode }
 
@@ -39,7 +54,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
   void initState() {
     super.initState();
     _mode = widget.initialMode;
-    _controller.start();
   }
 
   @override
@@ -52,15 +66,27 @@ class _ScannerScreenState extends State<ScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_mode.screenTitle)),
+      appBar: AppBar(title: Text(_mode.localizedTitle(context.l10n))),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(controller: _controller, onDetect: _onDetect),
-          ScannerCameraOverlay(
-            mode: _mode,
-            supportedModes: widget.supportedModes,
-            onModeChanged: (mode) => setState(() => _mode = mode),
+          MobileScanner(
+            controller: _controller,
+            onDetect: _onDetect,
+            errorBuilder: (context, error) => ScannerCameraError(
+              error: error,
+              onRetry: () => _controller.start(),
+            ),
+          ),
+          ValueListenableBuilder<MobileScannerState>(
+            valueListenable: _controller,
+            builder: (context, state, _) => state.error == null
+                ? ScannerCameraOverlay(
+                    mode: _mode,
+                    supportedModes: widget.supportedModes,
+                    onModeChanged: (mode) => setState(() => _mode = mode),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -74,6 +100,45 @@ class _ScannerScreenState extends State<ScannerScreen> {
     _hasDetected = true;
     _controller.stop();
     widget.onDetect(filtered);
+  }
+}
+
+/// Replaces the camera preview when the scanner cannot start, such as when
+/// camera access is denied or the device has no camera.
+class ScannerCameraError extends StatelessWidget {
+  const ScannerCameraError({
+    super.key,
+    required this.error,
+    required this.onRetry,
+  });
+
+  final MobileScannerException error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = error.errorCode == MobileScannerErrorCode.permissionDenied
+        ? context.l10n.projectCameraDenied
+        : context.l10n.mediaCameraError;
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(NahpuSpacing.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: NahpuSpacing.lg),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(context.l10n.projectRetryCamera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -166,7 +231,7 @@ class ScannerCameraOverlay extends StatelessWidget {
                     right: 24,
                     top: top + frameHeight + 24,
                     child: Text(
-                      mode.instruction,
+                      mode.localizedInstruction(context.l10n),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
@@ -192,7 +257,7 @@ class ScannerCameraOverlay extends StatelessWidget {
                     child: SegmentedButton<ScannerMode>(
                       key: const ValueKey('scanner-mode-selector'),
                       showSelectedIcon: false,
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: ScannerMode.qr,
                           icon: Icon(Icons.qr_code_2_outlined),
@@ -201,7 +266,7 @@ class ScannerCameraOverlay extends StatelessWidget {
                         ButtonSegment(
                           value: ScannerMode.barcode,
                           icon: Icon(Icons.barcode_reader),
-                          label: Text('Barcode'),
+                          label: Text(context.l10n.mediaBarcode),
                         ),
                       ],
                       selected: {mode},
@@ -227,6 +292,24 @@ ScannerMode? scannerModeForBarcodeFormat(BarcodeFormat format) {
   };
 }
 
+/// The readable code in [capture] nearest the center of the camera image,
+/// so the tube the frame is aimed at wins over its neighbors. Falls back to
+/// the first readable code when positions are unknown.
+Barcode? nearestCenterBarcode(BarcodeCapture capture) {
+  final readable = capture.barcodes
+      .where((e) => (e.rawValue?.trim() ?? '').isNotEmpty)
+      .toList(growable: false);
+  if (readable.length < 2 || capture.size.isEmpty) return readable.firstOrNull;
+  final center = capture.size.center(Offset.zero);
+  double distance(Barcode barcode) {
+    if (barcode.corners.isEmpty) return double.infinity;
+    final sum = barcode.corners.reduce((a, b) => a + b);
+    return (sum / barcode.corners.length.toDouble() - center).distance;
+  }
+
+  return readable.reduce((a, b) => distance(b) < distance(a) ? b : a);
+}
+
 BarcodeCapture filterScannerCapture(BarcodeCapture capture, ScannerMode mode) {
   return BarcodeCapture(
     barcodes: capture.barcodes
@@ -239,14 +322,14 @@ BarcodeCapture filterScannerCapture(BarcodeCapture capture, ScannerMode mode) {
 }
 
 extension on ScannerMode {
-  String get screenTitle => switch (this) {
-    ScannerMode.qr => 'Scan QR code',
-    ScannerMode.barcode => 'Scan barcode',
+  String localizedTitle(AppLocalizations l10n) => switch (this) {
+    ScannerMode.qr => l10n.mediaScanQrCode,
+    ScannerMode.barcode => l10n.mediaScanBarcode,
   };
 
-  String get instruction => switch (this) {
-    ScannerMode.qr => 'Align the QR code within the frame',
-    ScannerMode.barcode => 'Align the barcode within the frame',
+  String localizedInstruction(AppLocalizations l10n) => switch (this) {
+    ScannerMode.qr => l10n.mediaAlignQrCode,
+    ScannerMode.barcode => l10n.mediaAlignBarcode,
   };
 }
 
@@ -342,13 +425,13 @@ class QrImageView extends StatelessWidget {
             color: backgroundColor,
             borderRadius: BorderRadius.circular(NahpuRadius.xs),
           ),
-          child: const Center(
+          child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Padding(
                 padding: EdgeInsets.all(NahpuSpacing.md),
                 child: Text(
-                  'Data is too large for a QR code.\nExport it as a file instead.',
+                  context.l10n.mediaQrTooLarge,
                   textAlign: TextAlign.center,
                 ),
               ),

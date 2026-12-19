@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:nahpu/screens/shared/media/qr.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 
 void main() {
   group('scanner mode filtering', () {
@@ -147,6 +148,83 @@ void main() {
         find.byKey(const ValueKey('scanner-mode-selector')),
         findsOneWidget,
       );
+    });
+  });
+
+  group('nearestCenterBarcode', () {
+    Barcode code(String value, Offset at) => Barcode(
+      format: BarcodeFormat.code128,
+      rawValue: value,
+      corners: [
+        at + const Offset(-5, -5),
+        at + const Offset(5, -5),
+        at + const Offset(5, 5),
+        at + const Offset(-5, 5),
+      ],
+    );
+
+    test('picks the code nearest the image center', () {
+      final capture = BarcodeCapture(
+        barcodes: [
+          code('left', const Offset(20, 50)),
+          code('center', const Offset(95, 55)),
+          code('right', const Offset(180, 50)),
+        ],
+        size: const Size(200, 100),
+      );
+      expect(nearestCenterBarcode(capture)?.rawValue, 'center');
+    });
+
+    test('falls back to the first readable code without positions', () {
+      const capture = BarcodeCapture(
+        barcodes: [
+          Barcode(format: BarcodeFormat.qrCode, rawValue: ' '),
+          Barcode(format: BarcodeFormat.qrCode, rawValue: 'first'),
+          Barcode(format: BarcodeFormat.qrCode, rawValue: 'second'),
+        ],
+      );
+      expect(nearestCenterBarcode(capture)?.rawValue, 'first');
+      expect(nearestCenterBarcode(const BarcodeCapture()), isNull);
+    });
+  });
+
+  group('scanner camera error', () {
+    Future<void> pumpError(
+      WidgetTester tester,
+      MobileScannerErrorCode code,
+      VoidCallback onRetry,
+    ) {
+      return tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: nahpuLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ScannerCameraError(
+              error: MobileScannerException(errorCode: code),
+              onRetry: onRetry,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('explains denied camera access and retries', (tester) async {
+      var retries = 0;
+      await pumpError(
+        tester,
+        MobileScannerErrorCode.permissionDenied,
+        () => retries++,
+      );
+
+      expect(find.textContaining('Camera access is denied'), findsOneWidget);
+      await tester.tap(find.text('Retry camera'));
+      expect(retries, 1);
+    });
+
+    testWidgets('reports a missing or failing camera', (tester) async {
+      await pumpError(tester, MobileScannerErrorCode.genericError, () {});
+
+      expect(find.text('Unable to use the camera.'), findsOneWidget);
     });
   });
 }

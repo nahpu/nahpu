@@ -319,7 +319,12 @@ void main() {
 
     await tester.tap(find.text('Add custom field'));
     await tester.pumpAndSettle();
-    expect(find.text('Add a field or text to begin.'), findsOneWidget);
+    expect(
+      find.text(
+        'Add a field or text to begin, or leave it empty for a blank column.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Add text'));
     await tester.pumpAndSettle();
@@ -520,7 +525,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const preset = ExportPresetModel(
       recordType: RecordType.specimenRecord,
-      specimenRecordType: SpecimenRecordType.generalMammals,
+      specimenRecordType: SpecimenRecordType.mammals,
       headerFormat: ExportHeaderFormat.fieldName,
       mappings: [
         ExportFieldMapping(
@@ -569,7 +574,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       const preset = ExportPresetModel(
         recordType: RecordType.specimenRecord,
-        specimenRecordType: SpecimenRecordType.generalMammals,
+        specimenRecordType: SpecimenRecordType.mammals,
         headerFormat: ExportHeaderFormat.fieldName,
         mappings: [
           ExportFieldMapping(
@@ -647,7 +652,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const preset = ExportPresetModel(
       recordType: RecordType.specimenRecord,
-      specimenRecordType: SpecimenRecordType.generalMammals,
+      specimenRecordType: SpecimenRecordType.mammals,
       headerFormat: ExportHeaderFormat.fieldName,
       mappings: [
         ExportFieldMapping(

@@ -11,6 +11,11 @@ class TaxonomyServices extends AppServices {
     return await TaxonomyQuery(dbAccess).getTaxonById(id);
   }
 
+  /// Null when the taxon no longer exists, so a broken link reads as blank.
+  Future<TaxonomyData?> findTaxonById(int id) {
+    return TaxonomyQuery(dbAccess).findTaxonById(id);
+  }
+
   Future<List<int>> searchTaxa(String query) async {
     List<TaxonomyData> results = await TaxonomyQuery(
       dbAccess,
@@ -277,7 +282,7 @@ Color matchRedListCategoryColor(String category) {
   ).hasMatch(lowerCategory)) {
     return Colors.red[900]!;
   } else if (RegExp(r'\b(en|endangered)\b').hasMatch(lowerCategory)) {
-    return Colors.red;
+    return Colors.red[700]!;
   } else if (RegExp(r'\b(vu|vulnerable)\b').hasMatch(lowerCategory)) {
     return Colors.orange;
   } else if (RegExp(r'\b(nt|near threatened)\b').hasMatch(lowerCategory)) {

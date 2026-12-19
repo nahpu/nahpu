@@ -82,6 +82,14 @@ class PersonnelQuery extends DatabaseAccessor<Database>
     )..where((t) => t.uuid.equals(uuid))).getSingle();
   }
 
+  /// Like [getPersonnelByUuid], but null when a broken link points at a
+  /// person who no longer exists.
+  Future<PersonnelData?> findPersonnelByUuid(String uuid) {
+    return (select(
+      personnel,
+    )..where((t) => t.uuid.equals(uuid))).getSingleOrNull();
+  }
+
   Future<bool> isPersonnelUsedBySpecimenRecords({
     required String projectUuid,
     required String personnelUuid,
@@ -101,7 +109,19 @@ class PersonnelQuery extends DatabaseAccessor<Database>
     if (specimenRecords != null) {
       return true;
     }
-    return false;
+    final symbiontRecords = await customSelect(
+      'SELECT 1 FROM symbiont pr '
+      'JOIN specimen s ON s.uuid = pr.specimenUuid '
+      'WHERE s.projectUuid = ? AND (pr.determinerID = ? OR pr.collectorID = ?) '
+      'LIMIT 1',
+      variables: [
+        Variable.withString(projectUuid),
+        Variable.withString(personnelUuid),
+        Variable.withString(personnelUuid),
+      ],
+      readsFrom: {symbiont, specimen},
+    ).get();
+    return symbiontRecords.isNotEmpty;
   }
 
   Future<bool> isPersonnelUsedByCollEvents({
@@ -153,19 +173,18 @@ class PersonnelQuery extends DatabaseAccessor<Database>
     )..where((t) => t.projectUuid.equals(projectUuid))).go();
   }
 
-  Future<List<PersonnelData>> getPersonnelByProjectUuid(
-    String projectUuid,
-  ) async {
-    List<PersonnelListData> personnelByProject = await (select(
-      personnelList,
-    )..where((t) => t.projectUuid.equals(projectUuid))).get();
-    List<PersonnelData> personnelData = [];
-    for (PersonnelListData personnel in personnelByProject) {
-      if (personnel.personnelUuid != null) {
-        personnelData.add(await getPersonnelByUuid(personnel.personnelUuid!));
-      }
-    }
-    return personnelData;
+  /// Project personnel in the order they were added to the project.
+  Future<List<PersonnelData>> getPersonnelByProjectUuid(String projectUuid) {
+    final query =
+        select(personnelList).join([
+            innerJoin(
+              personnel,
+              personnel.uuid.equalsExp(personnelList.personnelUuid),
+            ),
+          ])
+          ..where(personnelList.projectUuid.equals(projectUuid))
+          ..orderBy([OrderingTerm.asc(personnelList.rowId)]);
+    return query.map((row) => row.readTable(personnel)).get();
   }
 
   Future<List<PersonnelData>> getAllPersonnel() {

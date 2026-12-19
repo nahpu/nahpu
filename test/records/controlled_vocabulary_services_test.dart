@@ -5,15 +5,17 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nahpu/services/settings/controlled_vocabulary_services.dart';
+import 'package:nahpu/services/settings/symbiont_vocabulary_defaults.dart';
 import 'package:nahpu/services/database/database.dart';
 import 'package:nahpu/services/database/coordinate_queries.dart';
 import 'package:nahpu/services/database/collevent_queries.dart';
 import 'package:nahpu/services/database/specimen_queries.dart';
-import 'package:nahpu/services/database/parasite_queries.dart';
+import 'package:nahpu/services/database/symbiont_queries.dart';
 import 'package:nahpu/services/providers/database.dart';
 import 'package:nahpu/services/providers/settings.dart';
 import 'package:nahpu/services/types/specimens.dart';
 import 'package:nahpu/services/types/events.dart';
+import 'package:nahpu/services/types/symbionts.dart';
 
 void main() {
   test('v20 vocabularies keep their canonical default order', () {
@@ -26,6 +28,44 @@ void main() {
       'mtDNA',
       'unknown',
     ]);
+  });
+
+  test('symbiont vocabularies ship with starter defaults', () {
+    expect(
+      getDefaultOptionsList(symbiontCategoryPrefKey),
+      defaultSymbiontCategories,
+    );
+    expect(
+      getDefaultOptionsList(symbiontDetectionMethodPrefKey),
+      defaultSymbiontDetectionMethods,
+    );
+    expect(
+      getDefaultOptionsList(symbiontPreparationMethodPrefKey),
+      defaultSymbiontPreparationMethods,
+    );
+    expect(
+      getDefaultOptionsList(symbiontAnatomicalLocationPrefKey),
+      defaultSymbiontAnatomicalLocations,
+    );
+    expect(
+      getDefaultOptionsList(symbiontStoragePrefKey),
+      defaultSymbiontStorage,
+    );
+    expect(
+      getDefaultOptionsList(symbiontTreatmentPrefKey),
+      defaultSymbiontTreatments,
+    );
+    for (final prefKey in symbiontVocabularyPrefKeys) {
+      expect(getDefaultOptionsList(prefKey), isNotEmpty, reason: prefKey);
+      expect(controlledVocabularyPrefKeys, contains(prefKey));
+    }
+  });
+
+  test('symbiont seeding only fills missing or empty lists', () {
+    const defaults = ['Vial', 'Slide'];
+    expect(seedSymbiontVocabulary(null, defaults), defaults);
+    expect(seedSymbiontVocabulary(const [], defaults), defaults);
+    expect(seedSymbiontVocabulary(const ['Tube'], defaults), equals(null));
   });
 
   test('primary activities default to three options without Other', () {
@@ -155,7 +195,7 @@ void main() {
     });
   });
 
-  test('parasite vocabulary queries return distinct nonblank values', () async {
+  test('symbiont vocabulary queries return distinct nonblank values', () async {
     final database = Database.forTesting(
       DatabaseConnection(NativeDatabase.memory()),
     );
@@ -166,10 +206,10 @@ void main() {
       ('three', 'Ectoparasite', ''),
     ]) {
       await database
-          .into(database.parasite)
+          .into(database.symbiont)
           .insert(
-            ParasiteCompanion(
-              parasiteUuid: Value(id),
+            SymbiontCompanion(
+              symbiontUuid: Value(id),
               category: Value(category),
               detectionMethod: Value(detection),
               preparationMethod: const Value('Slide'),
@@ -180,7 +220,7 @@ void main() {
           );
     }
 
-    final query = ParasiteQuery(database);
+    final query = SymbiontQuery(database);
     expect(await query.getDistinctCategories(), [
       'Ectoparasite',
       'Endoparasite',

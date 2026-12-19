@@ -35,19 +35,20 @@ Map<String, List<String>> availableTemplateFieldGroups(
         'fossilSite',
         'environment',
         'coordinate',
-        'collEffort',
+        'collMethod',
         'collPersonnel',
       };
       break;
     case RecordType.specimenRecord:
     case RecordType.specimenParts:
+    case RecordType.symbionts:
       allowedTables = {
         'specimen',
         'taxonomy',
         'personnel',
         'project',
         'collEvent',
-        'collEffort',
+        'collMethod',
         'site',
         'geography',
         'siteAttribute',
@@ -62,6 +63,11 @@ Map<String, List<String>> availableTemplateFieldGroups(
         'fossilAttribute',
         'specimenPart',
       };
+      if (recordType == RecordType.symbionts) {
+        allowedTables
+          ..remove('specimenPart')
+          ..addAll({'symbiont', 'symbiontDetection'});
+      }
       if (selectedTaxon == 'Mammals') {
         allowedTables.remove('birdAttribute');
         allowedTables.remove('herpAttribute');

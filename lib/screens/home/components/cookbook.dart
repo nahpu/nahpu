@@ -6,6 +6,7 @@ import 'package:nahpu/screens/shared/docs/documentation_widgets.dart';
 import 'package:nahpu/screens/shared/layout/master_detail.dart';
 import 'package:nahpu/services/docs/documentation_repository.dart';
 import 'package:nahpu/styles/design_tokens.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 
 class CookbookScreen extends ConsumerStatefulWidget {
   const CookbookScreen({super.key});
@@ -15,16 +16,17 @@ class CookbookScreen extends ConsumerStatefulWidget {
 }
 
 class _CookbookScreenState extends ConsumerState<CookbookScreen> {
-  DocsLanguage _language = DocsLanguage.english;
+  /// Opens in the UI language; the chips switch this view only.
+  late DocsLanguage _language = context.appLanguage;
 
-  /// A null selection shows Day One, which opens the Cookbook.
+  /// A null selection shows the overview, which opens the Cookbook.
   String? _selectedRecipeId;
   Future<Cookbook>? _cookbook;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cookbook')),
+      appBar: AppBar(title: Text(context.l10n.drawerCookbook)),
       body: SafeArea(
         child: FutureBuilder<Cookbook>(
           future: _cookbook ??= _loadCookbook(),
@@ -162,7 +164,7 @@ class _CookbookLayoutState extends State<_CookbookLayout> {
                       Padding(
                         padding: const EdgeInsets.all(NahpuSpacing.lg),
                         child: Text(
-                          'Contents',
+                          localizationsFor(widget.language).docsContents,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
@@ -203,7 +205,7 @@ class _CookbookLayoutState extends State<_CookbookLayout> {
           child: _entryTile(
             context,
             isWide: isWide,
-            title: widget.cookbook.dayOne.title,
+            title: widget.cookbook.overview.title,
             isSelected: widget.selectedRecipeId == null,
             onTap: () {
               widget.onRecipeSelected(null);
@@ -230,8 +232,12 @@ class _CookbookLayoutState extends State<_CookbookLayout> {
                 ),
                 IconButton(
                   tooltip: _isCategoryExpanded(category)
-                      ? 'Collapse ${category.title}'
-                      : 'Expand ${category.title}',
+                      ? localizationsFor(
+                          widget.language,
+                        ).docsCollapse(category.title)
+                      : localizationsFor(
+                          widget.language,
+                        ).docsExpand(category.title),
                   icon: Icon(
                     _isCategoryExpanded(category) ? Icons.remove : Icons.add,
                   ),
@@ -296,14 +302,14 @@ class _CookbookLayoutState extends State<_CookbookLayout> {
 
   MarkdownDocument _findSelectedDocument() {
     final selectedId = widget.selectedRecipeId;
-    if (selectedId == null) return widget.cookbook.dayOne;
+    if (selectedId == null) return widget.cookbook.overview;
     final recipes = widget.cookbook.categories.expand(
       (category) => category.recipes,
     );
     for (final recipe in recipes) {
       if (recipe.id == selectedId) return recipe.document;
     }
-    return widget.cookbook.dayOne;
+    return widget.cookbook.overview;
   }
 
   Future<void> _showDocumentSheet(
@@ -334,7 +340,7 @@ class _CookbookBottomSheet extends ConsumerStatefulWidget {
     required this.onLanguageSelected,
   });
 
-  /// A null recipe shows Day One.
+  /// A null recipe shows the overview.
   final String? recipeId;
   final DocsLanguage initialLanguage;
   final ValueChanged<DocsLanguage> onLanguageSelected;
@@ -381,12 +387,12 @@ class _CookbookBottomSheetState extends ConsumerState<_CookbookBottomSheet> {
 
   MarkdownDocument _document(Cookbook cookbook) {
     final recipeId = widget.recipeId;
-    if (recipeId == null) return cookbook.dayOne;
+    if (recipeId == null) return cookbook.overview;
     final recipes = cookbook.categories.expand((category) => category.recipes);
     for (final recipe in recipes) {
       if (recipe.id == recipeId) return recipe.document;
     }
-    return cookbook.dayOne;
+    return cookbook.overview;
   }
 
   Future<Cookbook> _loadCookbook() {

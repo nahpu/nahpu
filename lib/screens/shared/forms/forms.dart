@@ -8,6 +8,7 @@ import 'package:nahpu/screens/shared/docs/documentation_widgets.dart';
 import 'package:nahpu/screens/shared/layout/layout.dart';
 import 'package:nahpu/services/common/platform_services.dart';
 import 'package:nahpu/services/docs/documentation_repository.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 import 'package:nahpu/styles/decoration.dart';
 import 'package:nahpu/styles/design_tokens.dart';
 
@@ -208,6 +209,66 @@ class FormSection extends StatelessWidget {
   }
 }
 
+/// Lays out form sections or fields in as many columns as the width allows,
+/// up to [maxColumns]. A single column stacks children like a [Column].
+class ResponsiveFormGrid extends StatelessWidget {
+  const ResponsiveFormGrid({
+    super.key,
+    required this.children,
+    this.maxColumns = 2,
+    this.crossAxisAlignment = CrossAxisAlignment.start,
+  });
+
+  final List<Widget> children;
+  final int maxColumns;
+
+  /// Vertical alignment of the children that share a row.
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = columnsFor(constraints.maxWidth, maxColumns);
+        if (columns == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var start = 0; start < children.length; start += columns)
+              _row(start, columns),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(int start, int columns) {
+    return Row(
+      crossAxisAlignment: crossAxisAlignment,
+      children: [
+        for (var i = start; i < start + columns; i++) ...[
+          if (i > start) const SizedBox(width: NahpuSpacing.md),
+          Expanded(
+            child: i < children.length ? children[i] : const SizedBox.shrink(),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Number of columns that fit in [width], from 1 to [maxColumns].
+  static int columnsFor(double width, int maxColumns) {
+    if (!width.isFinite) return 1;
+    final fit = (width / NahpuContentWidth.formColumn).floor();
+    return fit.clamp(1, maxColumns < 1 ? 1 : maxColumns);
+  }
+}
+
 class TitleForm extends StatelessWidget {
   const TitleForm({
     super.key,
@@ -292,7 +353,7 @@ class InfoButton extends StatelessWidget {
             ? _showModalSheet(context)
             : _showInfoDialog(context);
       },
-      tooltip: 'Show information',
+      tooltip: context.l10n.formsShowInfo,
       padding: EdgeInsets.zero,
       icon: Icon(
         Icons.info_outline_rounded,
@@ -307,7 +368,7 @@ class InfoButton extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Info'),
+          title: Text(context.l10n.formsInfo),
           constraints: BoxConstraints(
             maxWidth: 600,
             maxHeight: MediaQuery.sizeOf(context).height * 0.7,
@@ -322,7 +383,7 @@ class InfoButton extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: const Text('Close'),
+              child: Text(context.l10n.commonClose),
             ),
           ],
         );
@@ -363,7 +424,10 @@ class _InfoBottomSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Info', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              context.l10n.formsInfo,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             Divider(
               thickness: NahpuStroke.thin,
               color: Theme.of(context).colorScheme.onSurface.withAlpha(24),
@@ -398,7 +462,8 @@ class _InfoDocumentContent extends ConsumerStatefulWidget {
 }
 
 class _InfoDocumentContentState extends ConsumerState<_InfoDocumentContent> {
-  DocsLanguage _language = DocsLanguage.english;
+  /// Opens in the UI language; the chips switch this view only.
+  late DocsLanguage _language = context.appLanguage;
   Future<MarkdownDocument>? _document;
 
   @override
@@ -518,6 +583,7 @@ class _DeleteAlertsState extends ConsumerState<DeleteAlerts> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       title: Text(widget.title),
       content: Column(
@@ -527,7 +593,7 @@ class _DeleteAlertsState extends ConsumerState<DeleteAlerts> {
           if (widget.requiredConfirmationText != null) ...[
             const SizedBox(height: 16),
             Text(
-              'Type `${widget.requiredConfirmationText}` to enable delete',
+              l10n.formsDeleteConfirmPrompt(widget.requiredConfirmationText!),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -536,10 +602,10 @@ class _DeleteAlertsState extends ConsumerState<DeleteAlerts> {
               autofocus: true,
               onChanged: (_) => setState(() {}),
               enabled: !_isDeleting,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
                 isDense: true,
-                hintText: 'Enter confirmation text',
+                hintText: l10n.formsDeleteConfirmHint,
               ),
             ),
           ],
@@ -552,7 +618,7 @@ class _DeleteAlertsState extends ConsumerState<DeleteAlerts> {
               : () {
                   Navigator.of(context).pop();
                 },
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         TextButton(
           style: TextButton.styleFrom(
@@ -573,7 +639,7 @@ class _DeleteAlertsState extends ConsumerState<DeleteAlerts> {
                   }
                 }
               : null,
-          child: const Text('Delete'),
+          child: Text(l10n.commonDelete),
         ),
       ],
     );

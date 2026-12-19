@@ -81,9 +81,9 @@ class RecordExchangeSiteEvent extends AppServices {
       throw const FormatException('Event could not be found.');
     }
 
-    final effort = await CollEffortQuery(
+    final collMethods = await CollMethodQuery(
       dbAccess,
-    ).getCollEffortByEventId(event.id);
+    ).getCollMethodByEventId(event.id);
     final assignments = await CollPersonnelQuery(
       dbAccess,
     ).getCollPersonnelByEventId(event.id);
@@ -144,7 +144,11 @@ class RecordExchangeSiteEvent extends AppServices {
     final mediaFiles = <RecordExchangeMediaFile>[];
     final data = <String, dynamic>{
       'event': support.portableEvent(event),
-      'effort': effort.map(support.portableEffort).toList(growable: false),
+      // `effort` is the pre-v24 name, kept so older NAHPU versions can read
+      // shared events.
+      'effort': collMethods
+          .map(support.portableCollMethod)
+          .toList(growable: false),
       'personnelAssignments': assignments
           .map(support.portableAssignment)
           .toList(growable: false),
@@ -179,6 +183,7 @@ class RecordExchangeSiteEvent extends AppServices {
   }) async {
     final personnelIds = await support.importPersonnel(
       RecordExchangePayload.mapList(payload.data['personnel']),
+      references: payload.personnelRefs,
     );
     final siteJson = _requiredMap(payload.data['site'], 'site');
     final siteAttributeJson = payload.data['siteAttribute'] is Map
@@ -256,6 +261,30 @@ class RecordExchangeSiteEvent extends AppServices {
     return RecordExchangeResult(recordId: siteId);
   }
 
+  /// The site an event's `siteRef` points to: [chosenSiteId] when it is one
+  /// of the matches, or the only match. Throws otherwise, so an event never
+  /// links to a site that is not on this device.
+  Future<int> _resolveSiteReference(
+    Map<String, dynamic> siteRef,
+    int? chosenSiteId,
+  ) async {
+    final code = RecordExchangeDatabase.optionalString(siteRef['siteID']);
+    final matches = await support.sitesForReference(siteRef);
+    if (matches.isEmpty) {
+      throw FormatException(
+        'Site $code is not in this project on this device. Share it first.',
+      );
+    }
+    if (chosenSiteId != null) {
+      if (matches.any((site) => site.id == chosenSiteId)) return chosenSiteId;
+      throw FormatException('The selected site is not site $code.');
+    }
+    if (matches.length > 1) {
+      throw FormatException('Select which site $code the event belongs to.');
+    }
+    return matches.single.id;
+  }
+
   Future<RecordExchangeResult> importEvent(
     RecordExchangePayload payload, {
     int? targetId,
@@ -266,10 +295,15 @@ class RecordExchangeSiteEvent extends AppServices {
   }) async {
     final personnelIds = await support.importPersonnel(
       RecordExchangePayload.mapList(payload.data['personnel']),
+      references: payload.personnelRefs,
     );
     final eventJson = _requiredMap(payload.data['event'], 'event');
     final siteData = payload.data['site'];
     var resolvedSiteId = linkedSiteId;
+    final siteRef = payload.siteRef;
+    if (siteRef != null) {
+      resolvedSiteId = await _resolveSiteReference(siteRef, linkedSiteId);
+    }
     int? createdSiteId;
     if (siteData != null && createEmbeddedSite) {
       final linked = _requiredMap(siteData, 'linked site');
@@ -326,7 +360,7 @@ class RecordExchangeSiteEvent extends AppServices {
             ..where((row) => row.id.equals(targetId)))
           .write(companion.copyWith(projectUuid: db.Value(currentProjectUuid)));
       await (dbAccess.delete(
-        dbAccess.collEffort,
+        dbAccess.collMethod,
       )..where((row) => row.eventID.equals(targetId))).go();
       await (dbAccess.delete(
         dbAccess.collPersonnel,
@@ -342,12 +376,12 @@ class RecordExchangeSiteEvent extends AppServices {
       deferredAssociatedDataCleanup?.addAll(orphaned);
     }
 
-    for (final effortJson in RecordExchangePayload.mapList(
+    for (final methodJson in RecordExchangePayload.mapList(
       payload.data['effort'],
     )) {
       await dbAccess
-          .into(dbAccess.collEffort)
-          .insert(support.effortCompanion(effortJson, eventId));
+          .into(dbAccess.collMethod)
+          .insert(support.collMethodCompanion(methodJson, eventId));
     }
     for (final assignmentJson in RecordExchangePayload.mapList(
       payload.data['personnelAssignments'],

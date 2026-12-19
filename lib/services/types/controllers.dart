@@ -1612,12 +1612,13 @@ class TaxonRegistryCtrModel {
   }
 }
 
-class ParasiteFormCtrModel {
-  ParasiteFormCtrModel({
-    required this.parasiteUuid,
-    required this.parasiteIdCtr,
+class SymbiontFormCtrModel {
+  SymbiontFormCtrModel({
+    required this.symbiontUuid,
+    required this.symbiontIdCtr,
     required this.speciesId,
-    required this.identifierId,
+    required this.determinerId,
+    required this.collectorId,
     required this.countCtr,
     required this.preparationMethodCtr,
     required this.storageCtr,
@@ -1626,8 +1627,11 @@ class ParasiteFormCtrModel {
     required this.anatomicalLocationCtr,
     required this.lifeStageCtr,
     required this.categoryCtr,
+    required this.interactionTypeCtr,
     required this.associationStatus,
     required this.detectionMethodCtr,
+    required this.dateDeterminedCtr,
+    required this.determinationMethodCtr,
     required this.dateCollectedCtr,
     required this.timeCollectedCtr,
     required this.datePreservedCtr,
@@ -1637,13 +1641,14 @@ class ParasiteFormCtrModel {
     required this.remarkCtr,
   });
 
-  final String parasiteUuid;
-  TextEditingController parasiteIdCtr;
+  final String symbiontUuid;
+  TextEditingController symbiontIdCtr;
 
-  /// Individuals within the specimen lot that this parasite was found on.
+  /// Individuals within the specimen lot that this symbiont was found on.
   Set<int> individualIds = {};
   int? speciesId;
-  String? identifierId;
+  String? determinerId;
+  String? collectorId;
   TextEditingController countCtr;
   TextEditingController preparationMethodCtr;
   TextEditingController storageCtr;
@@ -1652,8 +1657,11 @@ class ParasiteFormCtrModel {
   TextEditingController anatomicalLocationCtr;
   TextEditingController lifeStageCtr;
   TextEditingController categoryCtr;
+  TextEditingController interactionTypeCtr;
   int? associationStatus;
   TextEditingController detectionMethodCtr;
+  DateEditingController dateDeterminedCtr;
+  TextEditingController determinationMethodCtr;
   DateEditingController dateCollectedCtr;
   TimeEditingController timeCollectedCtr;
   DateEditingController datePreservedCtr;
@@ -1662,11 +1670,17 @@ class ParasiteFormCtrModel {
   TextEditingController museumLoanCtr;
   TextEditingController remarkCtr;
 
-  factory ParasiteFormCtrModel.empty() => ParasiteFormCtrModel(
-    parasiteUuid: const Uuid().v4(),
-    parasiteIdCtr: TextEditingController(),
+  /// [collectorId] usually comes from the host's preparator, since whoever
+  /// processes the host also sweeps and necropsies it for symbionts.
+  factory SymbiontFormCtrModel.empty({
+    String? collectorId,
+    String? dateCollected,
+  }) => SymbiontFormCtrModel(
+    symbiontUuid: const Uuid().v4(),
+    symbiontIdCtr: TextEditingController(),
     speciesId: null,
-    identifierId: null,
+    determinerId: null,
+    collectorId: collectorId,
     countCtr: TextEditingController(text: '1'),
     preparationMethodCtr: TextEditingController(),
     storageCtr: TextEditingController(),
@@ -1675,9 +1689,12 @@ class ParasiteFormCtrModel {
     anatomicalLocationCtr: TextEditingController(),
     lifeStageCtr: TextEditingController(),
     categoryCtr: TextEditingController(),
+    interactionTypeCtr: TextEditingController(),
     associationStatus: null,
     detectionMethodCtr: TextEditingController(),
-    dateCollectedCtr: DateEditingController(),
+    dateDeterminedCtr: DateEditingController(),
+    determinationMethodCtr: TextEditingController(),
+    dateCollectedCtr: DateEditingController(date: dateCollected),
     timeCollectedCtr: TimeEditingController(),
     datePreservedCtr: DateEditingController(),
     timePreservedCtr: TimeEditingController(),
@@ -1686,13 +1703,14 @@ class ParasiteFormCtrModel {
     remarkCtr: TextEditingController(),
   );
 
-  factory ParasiteFormCtrModel.fromData(
-    ParasiteData data,
-  ) => ParasiteFormCtrModel(
-    parasiteUuid: data.parasiteUuid,
-    parasiteIdCtr: TextEditingController(text: data.parasiteID ?? ''),
+  factory SymbiontFormCtrModel.fromData(
+    SymbiontData data,
+  ) => SymbiontFormCtrModel(
+    symbiontUuid: data.symbiontUuid,
+    symbiontIdCtr: TextEditingController(text: data.symbiontID ?? ''),
     speciesId: data.speciesID,
-    identifierId: data.identifierID,
+    determinerId: data.determinerID,
+    collectorId: data.collectorID,
     countCtr: TextEditingController(text: data.count?.toString() ?? ''),
     preparationMethodCtr: TextEditingController(
       text: data.preparationMethod ?? '',
@@ -1705,8 +1723,13 @@ class ParasiteFormCtrModel {
     ),
     lifeStageCtr: TextEditingController(text: data.lifeStage ?? ''),
     categoryCtr: TextEditingController(text: data.category ?? ''),
+    interactionTypeCtr: TextEditingController(text: data.interactionType ?? ''),
     associationStatus: data.associationStatus,
     detectionMethodCtr: TextEditingController(text: data.detectionMethod ?? ''),
+    dateDeterminedCtr: DateEditingController(date: data.dateDetermined),
+    determinationMethodCtr: TextEditingController(
+      text: data.determinationMethod ?? '',
+    ),
     dateCollectedCtr: DateEditingController(date: data.dateCollected),
     timeCollectedCtr: TimeEditingController(time: data.timeCollected),
     datePreservedCtr: DateEditingController(date: data.datePreserved),
@@ -1717,7 +1740,7 @@ class ParasiteFormCtrModel {
   );
 
   void dispose() {
-    parasiteIdCtr.dispose();
+    symbiontIdCtr.dispose();
     countCtr.dispose();
     preparationMethodCtr.dispose();
     storageCtr.dispose();
@@ -1726,7 +1749,10 @@ class ParasiteFormCtrModel {
     anatomicalLocationCtr.dispose();
     lifeStageCtr.dispose();
     categoryCtr.dispose();
+    interactionTypeCtr.dispose();
     detectionMethodCtr.dispose();
+    dateDeterminedCtr.dispose();
+    determinationMethodCtr.dispose();
     dateCollectedCtr.dispose();
     timeCollectedCtr.dispose();
     datePreservedCtr.dispose();
@@ -1979,8 +2005,8 @@ class CoordinateCtrModel {
   }
 }
 
-class CollEffortCtrModel {
-  CollEffortCtrModel({
+class CollMethodCtrModel {
+  CollMethodCtrModel({
     required this.methodCtr,
     required this.brandCtr,
     required this.countCtr,
@@ -1994,7 +2020,7 @@ class CollEffortCtrModel {
   TextEditingController sizeCtr;
   TextEditingController noteCtr;
 
-  factory CollEffortCtrModel.empty() => CollEffortCtrModel(
+  factory CollMethodCtrModel.empty() => CollMethodCtrModel(
     methodCtr: null,
     brandCtr: TextEditingController(),
     countCtr: TextEditingController(),
@@ -2002,8 +2028,8 @@ class CollEffortCtrModel {
     noteCtr: TextEditingController(),
   );
 
-  factory CollEffortCtrModel.fromData(CollEffortData data) =>
-      CollEffortCtrModel(
+  factory CollMethodCtrModel.fromData(CollMethodData data) =>
+      CollMethodCtrModel(
         methodCtr: data.method,
         brandCtr: TextEditingController(text: data.brand ?? ''),
         countCtr: TextEditingController(text: data.count.toString()),

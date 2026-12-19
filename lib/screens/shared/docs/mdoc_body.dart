@@ -2,6 +2,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nahpu/services/docs/documentation_repository.dart';
 import 'package:nahpu/styles/design_tokens.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 
 enum MdocAsideType { note, caution, tip }
 
@@ -54,7 +55,6 @@ class MdocParser {
   static final RegExp _attribute = RegExp(r'\s+([a-z]+)="([^"]*)"');
   static final RegExp _stepStart = RegExp(r'^(\d+)\.\s+(.*)$');
   static final RegExp _markdocLine = RegExp(r'^\s*\{%.*%\}\s*$');
-
   List<MdocBlock> parse(String source) {
     final lines = source.replaceAll('\r\n', '\n').split('\n');
     final blocks = <MdocBlock>[];
@@ -117,6 +117,22 @@ class MdocParser {
     return blocks;
   }
 
+  /// Reads `name="value"` pairs, rejecting duplicates, unknown names, and any
+  /// text between them.
+  Map<String, String>? _parseAttributes(String source, Set<String> names) {
+    final values = <String, String>{};
+    var cursor = 0;
+    for (final match in _attribute.allMatches(source)) {
+      if (source.substring(cursor, match.start).trim().isNotEmpty) return null;
+      final name = match.group(1)!;
+      if (!names.contains(name) || values.containsKey(name)) return null;
+      values[name] = match.group(2)!;
+      cursor = match.end;
+    }
+    if (source.substring(cursor).trim().isNotEmpty) return null;
+    return values;
+  }
+
   int? _findClosing(List<String> lines, int start, RegExp closingTag) {
     for (var index = start; index < lines.length; index++) {
       if (closingTag.hasMatch(lines[index])) return index;
@@ -165,7 +181,7 @@ class MdocParser {
     return line;
   }
 
-  /// Steps may wrap asides, which Day One uses, but never other steps.
+  /// Steps may wrap asides, but never other steps.
   ///
   /// Every Markdoc line inside the block must belong to a balanced aside;
   /// anything else falls back to a plain Markdown block so the source stays
@@ -191,19 +207,8 @@ class MdocParser {
   }
 
   _MdocAsideAttributes? _parseAsideAttributes(String source) {
-    final values = <String, String>{};
-    var cursor = 0;
-    for (final match in _attribute.allMatches(source)) {
-      if (source.substring(cursor, match.start).trim().isNotEmpty) return null;
-      final name = match.group(1)!;
-      if (values.containsKey(name)) return null;
-      values[name] = match.group(2)!;
-      cursor = match.end;
-    }
-    if (source.substring(cursor).trim().isNotEmpty) return null;
-    if (values.keys.any((name) => name != 'type' && name != 'title')) {
-      return null;
-    }
+    final values = _parseAttributes(source, const {'type', 'title'});
+    if (values == null) return null;
     final type = switch (values['type']) {
       'note' => MdocAsideType.note,
       'caution' => MdocAsideType.caution,
@@ -219,7 +224,7 @@ class MdocParser {
   }
 }
 
-class MdocBody extends StatelessWidget {
+class MdocBody extends StatefulWidget {
   const MdocBody({
     super.key,
     required this.data,
@@ -234,23 +239,45 @@ class MdocBody extends StatelessWidget {
   final MarkdownTapLinkCallback? onTapLink;
 
   @override
+  State<MdocBody> createState() => _MdocBodyState();
+}
+
+class _MdocBodyState extends State<MdocBody> {
+  late List<MdocBlock> _blocks;
+
+  @override
+  void initState() {
+    super.initState();
+    _parse();
+  }
+
+  @override
+  void didUpdateWidget(MdocBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data != widget.data) _parse();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final blocks = const MdocParser().parse(data);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var index = 0; index < blocks.length; index++) ...[
+        for (var index = 0; index < _blocks.length; index++) ...[
           _MdocBlockView(
-            block: blocks[index],
-            language: language,
-            styleSheet: styleSheet,
-            onTapLink: onTapLink,
+            block: _blocks[index],
+            language: widget.language,
+            styleSheet: widget.styleSheet,
+            onTapLink: widget.onTapLink,
           ),
-          if (index != blocks.length - 1)
+          if (index != _blocks.length - 1)
             const SizedBox(height: NahpuSpacing.md),
         ],
       ],
     );
+  }
+
+  void _parse() {
+    _blocks = const MdocParser().parse(widget.data);
   }
 }
 
@@ -516,19 +543,12 @@ class _MdocAsideAttributes {
   final String? title;
 }
 
+/// The aside title in the document's own language, not the UI language.
 String _defaultAsideTitle(DocsLanguage language, MdocAsideType type) {
-  return switch ((language, type)) {
-    (DocsLanguage.english, MdocAsideType.note) => 'Note',
-    (DocsLanguage.english, MdocAsideType.caution) => 'Caution',
-    (DocsLanguage.english, MdocAsideType.tip) => 'Tip',
-    (DocsLanguage.portuguese, MdocAsideType.note) => 'Nota',
-    (DocsLanguage.portuguese, MdocAsideType.caution) => 'Cuidado',
-    (DocsLanguage.portuguese, MdocAsideType.tip) => 'Dica',
-    (DocsLanguage.spanish, MdocAsideType.note) => 'Nota',
-    (DocsLanguage.spanish, MdocAsideType.caution) => 'Precaución',
-    (DocsLanguage.spanish, MdocAsideType.tip) => 'Consejo',
-    (DocsLanguage.indonesian, MdocAsideType.note) => 'Catatan',
-    (DocsLanguage.indonesian, MdocAsideType.caution) => 'Perhatian',
-    (DocsLanguage.indonesian, MdocAsideType.tip) => 'Kiat',
+  final strings = localizationsFor(language);
+  return switch (type) {
+    MdocAsideType.note => strings.docsAsideNote,
+    MdocAsideType.caution => strings.docsAsideCaution,
+    MdocAsideType.tip => strings.docsAsideTip,
   };
 }

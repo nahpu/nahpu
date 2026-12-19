@@ -59,11 +59,12 @@ Map<PageOrientation, String> pdfExportOrientation = {
   PageOrientation.portrait: 'Portrait',
 };
 
+/// Taxon groups a specimen record export or table can be limited to.
+///
+/// Mammals include bats: a bat is a mammal record with bat fields shown.
 enum SpecimenRecordType {
   birds,
-  generalMammals,
-  bats,
-  allMammals,
+  mammals,
   herpetofauna,
   invertebrates,
   fishes,
@@ -79,34 +80,13 @@ const List<String> specimenExportFmtList = [
   'Custom fields',
 ];
 
-enum TaxonRecordType { birds, mammals, herps, invertebrates, fishes }
-
-/// Labels for [TaxonRecordType], in enum order.
-///
-/// Display only: the export dropdown takes its value from the enum at the
-/// matching index, never from the label.
-const List<String> taxonRecordTypeList = [
-  'Birds',
-  'Mammals',
-  'Herpetofauna',
-  'Invertebrates',
-  'Fishes',
-];
-
-enum MammalRecordType { excludeBats, onlyBats, allMammals }
-
-const List<String> mammalGroupList = [
-  'Exclude bats',
-  'Only bats',
-  'All mammals',
-];
-
 enum RecordType {
   narrative,
   site,
   collEvent,
   specimenRecord,
   specimenParts,
+  symbionts,
   none,
 }
 
@@ -116,6 +96,7 @@ const List<String> recordTypeList = [
   'Events',
   'Specimen records',
   'Specimen parts',
+  'Symbionts',
   'None',
 ];
 
@@ -153,35 +134,39 @@ const List<String> partExportListDelimited = [
   'part::remark',
 ];
 
-const List<String> parasiteDetectionExportList = [
-  'parasiteDetection::parasiteExamined',
-  'parasiteDetection::parasiteDetected',
-  'parasiteDetection::detectionRemark',
+const List<String> symbiontDetectionExportList = [
+  'symbiontDetection::symbiontExamined',
+  'symbiontDetection::symbiontDetected',
+  'symbiontDetection::detectionRemark',
 ];
 
-const List<String> parasiteExportList = [
-  'parasite::parasiteUuid',
-  'parasite::parasiteID',
-  'parasite::scientificName',
-  'parasite::speciesID',
-  'parasite::identifierID',
-  'parasite::count',
-  'parasite::category',
-  'parasite::anatomicalLocation',
-  'parasite::lifeStage',
-  'parasite::associationStatus',
-  'parasite::detectionMethod',
-  'parasite::dateCollected',
-  'parasite::timeCollected',
-  'parasite::preparationMethod',
-  'parasite::storage',
-  'parasite::treatment',
-  'parasite::datePreserved',
-  'parasite::timePreserved',
-  'parasite::museumPermanent',
-  'parasite::museumLoan',
-  'parasite::remark',
-  'parasite::individuals',
+const List<String> symbiontExportList = [
+  'symbiont::symbiontUuid',
+  'symbiont::symbiontID',
+  'symbiont::scientificName',
+  'symbiont::speciesID',
+  'symbiont::collectorID',
+  'symbiont::determinerID',
+  'symbiont::dateDetermined',
+  'symbiont::determinationMethod',
+  'symbiont::count',
+  'symbiont::interactionType',
+  'symbiont::category',
+  'symbiont::anatomicalLocation',
+  'symbiont::lifeStage',
+  'symbiont::associationStatus',
+  'symbiont::detectionMethod',
+  'symbiont::dateCollected',
+  'symbiont::timeCollected',
+  'symbiont::preparationMethod',
+  'symbiont::storage',
+  'symbiont::treatment',
+  'symbiont::datePreserved',
+  'symbiont::timePreserved',
+  'symbiont::museumPermanent',
+  'symbiont::museumLoan',
+  'symbiont::remark',
+  'symbiont::individuals',
 ];
 
 const siteExportList = [
@@ -587,6 +572,7 @@ class ExportFieldMapping {
     this.customNullFallbackText = '',
     this.nestedNamespace,
     this.nestedFields = const [],
+    this.nestedFieldHeaders = const {},
     this.nestedMode = NestedExportMode.concatenate,
     this.listMode = ListExportMode.concatenate,
     this.indexedHeaderStyle = IndexedHeaderStyle.underscore,
@@ -607,6 +593,13 @@ class ExportFieldMapping {
   final String customNullFallbackText;
   final String? nestedNamespace;
   final List<String> nestedFields;
+
+  /// Column names for nested child fields in repeated or indexed output.
+  ///
+  /// Keyed by child field. `{n}` in a name is replaced by the record number,
+  /// so `PrepType{n}Count` writes `PrepType1Count`, `PrepType2Count`, and so
+  /// on. A field without a name keeps the generated header.
+  final Map<String, String> nestedFieldHeaders;
   final NestedExportMode nestedMode;
   final ListExportMode listMode;
   final IndexedHeaderStyle indexedHeaderStyle;
@@ -639,6 +632,7 @@ class ExportFieldMapping {
     String? nestedNamespace,
     bool clearNestedNamespace = false,
     List<String>? nestedFields,
+    Map<String, String>? nestedFieldHeaders,
     NestedExportMode? nestedMode,
     ListExportMode? listMode,
     IndexedHeaderStyle? indexedHeaderStyle,
@@ -664,6 +658,7 @@ class ExportFieldMapping {
           ? null
           : (nestedNamespace ?? this.nestedNamespace),
       nestedFields: nestedFields ?? this.nestedFields,
+      nestedFieldHeaders: nestedFieldHeaders ?? this.nestedFieldHeaders,
       nestedMode: nestedMode ?? this.nestedMode,
       listMode: listMode ?? this.listMode,
       indexedHeaderStyle: indexedHeaderStyle ?? this.indexedHeaderStyle,
@@ -698,6 +693,12 @@ class ExportFieldMapping {
       nestedFields: List<String>.from(
         json['nestedFields'] as List? ?? [],
       ).map(canonicalizeSpecimenAttributeSourceKey).toList(growable: false),
+      nestedFieldHeaders: {
+        for (final MapEntry(:key, :value)
+            in (json['nestedFieldHeaders'] as Map? ?? const {}).entries)
+          if (value is String && value.trim().isNotEmpty)
+            canonicalizeSpecimenAttributeSourceKey(key as String): value,
+      },
       nestedMode: NestedExportMode.values.byName(
         json['nestedMode'] as String? ?? NestedExportMode.concatenate.name,
       ),
@@ -743,6 +744,7 @@ class ExportFieldMapping {
     'customNullFallbackText': customNullFallbackText,
     if (nestedNamespace != null) 'nestedNamespace': nestedNamespace,
     'nestedFields': nestedFields,
+    if (nestedFieldHeaders.isNotEmpty) 'nestedFieldHeaders': nestedFieldHeaders,
     'nestedMode': nestedMode.name,
     'listMode': listMode.name,
     'indexedHeaderStyle': indexedHeaderStyle.name,
@@ -828,12 +830,16 @@ class ExportPresetModel {
 
 /// [SpecimenRecordType] for a persisted enum name.
 ///
-/// v22 renamed `arthropods` to `invertebrates`. Parsing rather than
-/// `values.byName` keeps an older preset loading instead of throwing, which
-/// would discard the whole preset rather than one field.
+/// v22 renamed `arthropods` to `invertebrates`, and the separate mammal
+/// choices (`generalMammals`, `bats`, `allMammals`) became `mammals`. Parsing
+/// rather than `values.byName` keeps an older preset loading instead of
+/// throwing, which would discard the whole preset rather than one field.
 SpecimenRecordType parseSpecimenRecordType(String? value) {
   if (value == null) return SpecimenRecordType.allTaxa;
   if (value == 'arthropods') return SpecimenRecordType.invertebrates;
+  if (const {'generalMammals', 'bats', 'allMammals'}.contains(value)) {
+    return SpecimenRecordType.mammals;
+  }
   for (final type in SpecimenRecordType.values) {
     if (type.name == value) return type;
   }
@@ -843,6 +849,8 @@ SpecimenRecordType parseSpecimenRecordType(String? value) {
 RecordType parseRecordType(String? value) {
   if (value == null) return RecordType.specimenRecord;
   if (value == 'specimen') return RecordType.specimenRecord;
+  // v26 renamed parasites to symbionts.
+  if (value == 'parasites') return RecordType.symbionts;
   for (final val in RecordType.values) {
     if (val.name == value) return val;
   }

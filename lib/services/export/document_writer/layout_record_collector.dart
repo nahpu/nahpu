@@ -52,6 +52,20 @@ class _DocumentLayoutRecordCollector {
         final fields = await documentFieldValuesForSpecimenPart(db, part, ref);
         if (fields.isNotEmpty) out.add(fields);
       }
+    } else if (recordType == RecordType.symbionts) {
+      final symbionts = await SymbiontServices(ref: ref).getProjectSymbionts();
+      final selected = selectedIds;
+      final filtered = selected == null
+          ? symbionts
+          : symbionts.where(
+              (symbiont) =>
+                  symbiont.recordId != null &&
+                  selected.contains(symbiont.recordId),
+            );
+      for (final symbiont in filtered) {
+        final fields = await documentFieldValuesForSymbiont(db, symbiont, ref);
+        if (fields.isNotEmpty) out.add(fields);
+      }
     } else if (recordType == RecordType.site) {
       final sites = await SiteServices(ref: ref).getAllSites();
       final selected = selectedIds;

@@ -5,7 +5,7 @@ import 'package:nahpu/services/database/database.dart';
 import 'package:nahpu/services/custom_fields/custom_field_service.dart';
 import 'package:nahpu/services/projects/personnel_services.dart';
 import 'package:nahpu/services/projects/taxonomy_services.dart';
-import 'package:nahpu/services/types/parasites.dart';
+import 'package:nahpu/services/types/symbionts.dart';
 import 'package:nahpu/services/events/collevent_services.dart';
 import 'package:nahpu/services/sites/site_services.dart';
 import 'package:nahpu/services/projects/project_services.dart';
@@ -15,7 +15,7 @@ import 'package:nahpu/services/export/dwc_values.dart';
 import 'package:nahpu/services/projects/orcid.dart';
 import 'package:nahpu/services/types/custom_field.dart';
 
-enum MultiEntryExpansion { concatenate, specimenParts, parasites }
+enum MultiEntryExpansion { concatenate, specimenParts, symbionts }
 
 /// Builds template source maps using canonical database `table::field` keys.
 class DynamicRecordExporter {
@@ -52,18 +52,21 @@ class DynamicRecordExporter {
     }
     for (final col in const [
       'specimenUuid',
-      'parasiteExamined',
-      'parasiteDetected',
+      'symbiontExamined',
+      'symbiontDetected',
       'detectionRemark',
     ]) {
-      baseRecord['parasiteDetection::$col'] = '';
+      baseRecord['symbiontDetection::$col'] = '';
     }
     for (final col in const [
       'specimenUuid',
       'speciesID',
-      'identifierID',
-      'parasiteID',
-      'parasiteUuid',
+      'determinerID',
+      'collectorID',
+      'dateDetermined',
+      'determinationMethod',
+      'symbiontID',
+      'symbiontUuid',
       'count',
       'preparationMethod',
       'storage',
@@ -71,6 +74,7 @@ class DynamicRecordExporter {
       'treatment',
       'anatomicalLocation',
       'lifeStage',
+      'interactionType',
       'category',
       'associationStatus',
       'detectionMethod',
@@ -84,7 +88,7 @@ class DynamicRecordExporter {
       'scientificName',
       'individuals',
     ]) {
-      baseRecord['parasite::$col'] = '';
+      baseRecord['symbiont::$col'] = '';
     }
 
     await _getSpecimenData(data, baseRecord);
@@ -99,28 +103,28 @@ class DynamicRecordExporter {
     await _getAttributeData(data.uuid, baseRecord);
 
     final List<Map<String, dynamic>> parts = await _getPartData(data.uuid);
-    final parasites = await _getParasiteData(data.uuid);
+    final symbionts = await _getSymbiontData(data.uuid);
 
     switch (expansion) {
       case MultiEntryExpansion.concatenate:
         _addCombinedData(baseRecord, 'specimenPart', parts);
-        _addCombinedData(baseRecord, 'parasite', parasites);
+        _addCombinedData(baseRecord, 'symbiont', symbionts);
         return [baseRecord];
       case MultiEntryExpansion.specimenParts:
-        _addCombinedData(baseRecord, 'parasite', parasites);
+        _addCombinedData(baseRecord, 'symbiont', symbionts);
         if (parts.isEmpty) return [baseRecord];
         return [
           for (final part in parts)
             Map<String, String>.from(baseRecord)
               ..addAll(_namespacedData('specimenPart', part)),
         ];
-      case MultiEntryExpansion.parasites:
+      case MultiEntryExpansion.symbionts:
         _addCombinedData(baseRecord, 'specimenPart', parts);
-        if (parasites.isEmpty) return [baseRecord];
+        if (symbionts.isEmpty) return [baseRecord];
         return [
-          for (final parasite in parasites)
+          for (final symbiont in symbionts)
             Map<String, String>.from(baseRecord)
-              ..addAll(_namespacedData('parasite', parasite)),
+              ..addAll(_namespacedData('symbiont', symbiont)),
         ];
     }
   }
@@ -130,30 +134,34 @@ class DynamicRecordExporter {
     Map<String, String> record,
   ) async {
     _addData(record, 'specimen', data.toJson());
-    if (data.catalogerID != null) {
-      final p = await PersonnelServices(
-        ref: ref,
-      ).getPersonnelByUuid(data.catalogerID!);
+    final personnel = PersonnelServices(ref: ref);
+    final cataloger = data.catalogerID == null
+        ? null
+        : await personnel.findPersonnelByUuid(data.catalogerID!);
+    if (cataloger != null) {
+      final p = cataloger;
       record['specimen::catalogerID'] = p.name ?? '';
       _addData(record, 'personnel', p.toJson());
     }
-    if (data.preparatorID != null) {
-      final p = await PersonnelServices(
-        ref: ref,
-      ).getPersonnelByUuid(data.preparatorID!);
+    final preparator = data.preparatorID == null
+        ? null
+        : await personnel.findPersonnelByUuid(data.preparatorID!);
+    if (preparator != null) {
+      final p = preparator;
       record['specimen::preparatorID'] = p.name ?? '';
     }
-    if (data.determinerID != null) {
-      final p = await PersonnelServices(
-        ref: ref,
-      ).getPersonnelByUuid(data.determinerID!);
+    final determiner = data.determinerID == null
+        ? null
+        : await personnel.findPersonnelByUuid(data.determinerID!);
+    if (determiner != null) {
+      final p = determiner;
       record['specimen::determiner'] = p.name ?? '';
       record['specimen::determinerID'] = canonicalOrcidUrl(p.orcid) ?? p.uuid;
     }
-    if (data.speciesID != null) {
-      final tax = await TaxonomyServices(
-        ref: ref,
-      ).getTaxonById(data.speciesID!);
+    final tax = data.speciesID == null
+        ? null
+        : await TaxonomyServices(ref: ref).findTaxonById(data.speciesID!);
+    if (tax != null) {
       record['specimen::speciesID'] = tax.id.toString();
       record['specimen::scientificName'] = getTaxonDisplayName(tax);
       _addData(record, 'taxonomy', tax.toJson());
@@ -176,8 +184,8 @@ class DynamicRecordExporter {
     int? collEventID,
     Map<String, String> record,
   ) async {
-    // Pre-populate collEffort keys to avoid unresolved placeholders
-    final effortColumns = [
+    // Pre-populate collMethod keys to avoid unresolved placeholders
+    final methodColumns = [
       'id',
       'eventID',
       'method',
@@ -186,8 +194,8 @@ class DynamicRecordExporter {
       'size',
       'notes',
     ];
-    for (var col in effortColumns) {
-      record['collEffort::$col'] = '';
+    for (var col in methodColumns) {
+      record['collMethod::$col'] = '';
     }
 
     if (collEventID != null) {
@@ -204,7 +212,7 @@ class DynamicRecordExporter {
         record['event::collEventID'] = formattedEventID;
         record['event::collEventId'] = formattedEventID;
 
-        final methods = await _getEventEffort(event.id);
+        final methods = await _getEventCollMethods(event.id);
         final personnel = await _getEventPersonnel(event.id);
         record['collEvent::methods'] = methods;
         record['event::methods'] = methods;
@@ -213,22 +221,22 @@ class DynamicRecordExporter {
         record['collEvent::Activity'] = event.primaryCollMethod ?? '';
         record['event::Activity'] = event.primaryCollMethod ?? '';
 
-        final efforts = await CollEventServices(
+        final collMethods = await CollEventServices(
           ref: ref,
-        ).getAllCollEffort(event.id);
-        if (efforts.isNotEmpty) {
-          final Set<String> effortKeys = {};
-          final List<Map<String, dynamic>> effortJsons = efforts
+        ).getAllCollMethod(event.id);
+        if (collMethods.isNotEmpty) {
+          final Set<String> methodKeys = {};
+          final List<Map<String, dynamic>> methodJsons = collMethods
               .map((e) => e.toJson())
               .toList();
-          for (var effortJson in effortJsons) {
-            effortKeys.addAll(effortJson.keys);
+          for (var methodJson in methodJsons) {
+            methodKeys.addAll(methodJson.keys);
           }
-          for (var key in effortKeys) {
-            final combined = effortJsons
+          for (var key in methodKeys) {
+            final combined = methodJsons
                 .map((e) => e[key]?.toString() ?? '')
                 .join(writerSeparator);
-            record['collEffort::$key'] = combined;
+            record['collMethod::$key'] = combined;
           }
         }
 
@@ -275,11 +283,13 @@ class DynamicRecordExporter {
     }
   }
 
-  Future<String> _getEventEffort(int id) async {
-    List<CollEffortData> effort = await CollEventServices(
+  Future<String> _getEventCollMethods(int id) async {
+    List<CollMethodData> collMethods = await CollEventServices(
       ref: ref,
-    ).getAllCollEffort(id);
-    return effort.map((e) => '"${e.method}";${e.count}').join(writerSeparator);
+    ).getAllCollMethod(id);
+    return collMethods
+        .map((e) => '"${e.method}";${e.count}')
+        .join(writerSeparator);
   }
 
   Future<String> _getEventPersonnel(int id) async {
@@ -292,7 +302,8 @@ class DynamicRecordExporter {
         if (e.personnelId == null) return '';
         final p = await PersonnelServices(
           ref: ref,
-        ).getPersonnelByUuid(e.personnelId!);
+        ).findPersonnelByUuid(e.personnelId!);
+        if (p == null) return '';
         return '${p.name};${e.role}';
       }),
     ).then((value) => value.where((v) => v.isNotEmpty).join(writerSeparator));
@@ -365,18 +376,18 @@ class DynamicRecordExporter {
       _addData(record, 'fossilAttribute', fossil.toJson());
     }
     final detection = await (db.select(
-      db.parasiteDetection,
+      db.symbiontDetection,
     )..where((row) => row.specimenUuid.equals(specimenUuid))).getSingleOrNull();
     if (detection != null) {
       final json = detection.toJson();
-      for (final field in ['parasiteExamined', 'parasiteDetected']) {
+      for (final field in ['symbiontExamined', 'symbiontDetected']) {
         json[field] = switch (json[field]) {
           1 => 'Yes',
           0 => 'No',
           _ => '',
         };
       }
-      _addData(record, 'parasiteDetection', json);
+      _addData(record, 'symbiontDetection', json);
     }
   }
 
@@ -406,46 +417,53 @@ class DynamicRecordExporter {
     );
   }
 
-  Future<List<Map<String, dynamic>>> _getParasiteData(
+  Future<List<Map<String, dynamic>>> _getSymbiontData(
     String specimenUuid,
   ) async {
     final db = ref.read(databaseProvider);
     final records = await (db.select(
-      db.parasite,
+      db.symbiont,
     )..where((row) => row.specimenUuid.equals(specimenUuid))).get();
-    return Future.wait(
-      records.map((record) async {
-        final json = record.toJson()..remove('id');
-        if (record.id != null) {
-          json['individuals'] = _individualIds(
-            await ParasiteIndividualQuery(
-              db,
-            ).getIndividualsForParasite(record.id!),
-          );
-          json.addAll(
-            await _customFieldData(
-              CustomFieldOwner.parasite(record.id!),
-              'customParasite',
-            ),
-          );
-        }
-        json['associationStatus'] =
-            parasiteAssociationStatuses[record.associationStatus] ?? '';
-        if (record.speciesID != null) {
-          final taxon = await TaxonomyServices(
-            ref: ref,
-          ).getTaxonById(record.speciesID!);
-          json['scientificName'] = getTaxonDisplayName(taxon);
-        }
-        if (record.identifierID != null) {
-          final identifier = await PersonnelServices(
-            ref: ref,
-          ).getPersonnelByUuid(record.identifierID!);
-          json['identifierID'] = identifier.name;
-        }
-        return json;
-      }),
-    );
+    return Future.wait(records.map(symbiontValues));
+  }
+
+  /// One symbiont's export values, keyed by `symbiont` field name.
+  ///
+  /// Links are resolved to readable values: the taxon to its scientific name
+  /// and the identifier to a person's name.
+  Future<Map<String, dynamic>> symbiontValues(SymbiontData record) async {
+    final db = ref.read(databaseProvider);
+    final json = record.toJson()..remove('id');
+    if (record.id != null) {
+      json['individuals'] = _individualIds(
+        await SymbiontIndividualQuery(db).getIndividualsForSymbiont(record.id!),
+      );
+      json.addAll(
+        await _customFieldData(
+          CustomFieldOwner.symbiont(record.id!),
+          'customSymbiont',
+        ),
+      );
+    }
+    json['associationStatus'] =
+        symbiontAssociationStatuses[record.associationStatus] ?? '';
+    final taxon = record.speciesID == null
+        ? null
+        : await TaxonomyServices(ref: ref).findTaxonById(record.speciesID!);
+    if (taxon != null) {
+      json['scientificName'] = getTaxonDisplayName(taxon);
+    }
+    for (final (key, uuid) in [
+      ('determinerID', record.determinerID),
+      ('collectorID', record.collectorID),
+    ]) {
+      if (uuid == null) continue;
+      final person = await PersonnelServices(
+        ref: ref,
+      ).findPersonnelByUuid(uuid);
+      json[key] = person?.name;
+    }
+    return json;
   }
 
   String _individualIds(List<SpecimenIndividualData> individuals) =>

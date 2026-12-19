@@ -12,7 +12,8 @@ import 'package:nahpu/screens/shared/layout/project_shell.dart';
 import 'package:nahpu/screens/shared/media/qr.dart';
 import 'package:nahpu/services/database/database.dart';
 import 'package:nahpu/services/common/io_services.dart';
-import 'package:nahpu/services/common/platform_services.dart';
+import 'package:nahpu/services/localization/l10n.dart';
+import 'package:nahpu/services/localization/type_labels.dart';
 import 'package:nahpu/services/record_exchange/project_exchange_service.dart';
 import 'package:nahpu/services/projects/project_services.dart';
 import 'package:nahpu/services/providers/personnel.dart';
@@ -25,15 +26,21 @@ import 'package:nahpu/services/common/utility_services.dart';
 import 'package:nahpu/styles/design_tokens.dart';
 
 enum _CreateProjectStep {
-  welcome('Welcome'),
-  projectInformation('Project information'),
-  mainTaxon('Main taxon'),
-  fieldId('Field ID'),
-  cataloger('Cataloger'),
-  review('Review');
+  welcome,
+  projectInformation,
+  mainTaxon,
+  fieldId,
+  cataloger,
+  review;
 
-  const _CreateProjectStep(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    welcome => l10n.projectWizardWelcome,
+    projectInformation => l10n.homeProjectInformation,
+    mainTaxon => l10n.projectWizardMainTaxon,
+    fieldId => l10n.recordsSpecimenFieldId,
+    cataloger => l10n.projectPersonnelRoleCataloger,
+    review => l10n.projectWizardReview,
+  };
 }
 
 class CreateProjectForm extends ConsumerStatefulWidget {
@@ -103,7 +110,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
     return FalseWillPop(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Create project'),
+          title: Text(context.l10n.drawerCreateProject),
           automaticallyImplyLeading: false,
         ),
         body: SafeArea(
@@ -112,6 +119,11 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    // The welcome step comes before the user picks a path, so
+                    // the step list would only preview steps they may skip.
+                    if (_step == _CreateProjectStep.welcome) {
+                      return _stepBody();
+                    }
                     if (constraints.maxWidth >=
                         NahpuBreakpoints.projectWizardRail) {
                       return Row(
@@ -136,7 +148,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
                   },
                 ),
               ),
-              _actionBar(),
+              if (_step != _CreateProjectStep.welcome) _actionBar(),
             ],
           ),
         ),
@@ -178,7 +190,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
                   child: Text('${index + 1}'),
                 ),
                 title: Text(
-                  step.label,
+                  step.label(context.l10n),
                   style: selected
                       ? const TextStyle(fontWeight: FontWeight.w600)
                       : null,
@@ -205,7 +217,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
         final step = _steps[index];
         return ChoiceChip(
           selected: step == _step,
-          label: Text('${index + 1}. ${step.label}'),
+          label: Text('${index + 1}. ${step.label(context.l10n)}'),
           onSelected: null,
         );
       },
@@ -213,60 +225,47 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
   }
 
   Widget _stepBody() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: NahpuContentWidth.projectWizard,
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            child: KeyedSubtree(
-              key: ValueKey(_step),
-              child: switch (_step) {
-                _CreateProjectStep.welcome => _welcome(),
-                _CreateProjectStep.projectInformation => _projectInformation(),
-                _CreateProjectStep.mainTaxon => _mainTaxon(),
-                _CreateProjectStep.fieldId => _fieldId(),
-                _CreateProjectStep.cataloger => _cataloger(),
-                _CreateProjectStep.review => _review(),
-              },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const padding = EdgeInsets.fromLTRB(8, 12, 8, 24);
+        return SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: _step == _CreateProjectStep.welcome
+                  ? constraints.maxHeight - padding.vertical
+                  : 0,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: NahpuContentWidth.projectWizard,
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: KeyedSubtree(
+                    key: ValueKey(_step),
+                    child: switch (_step) {
+                      _CreateProjectStep.welcome => _WelcomeStep(
+                        onCreateNew: _startNewProject,
+                        onImportJson: _importJson,
+                        onCancel: () => Navigator.pop(context),
+                        onScanQr: supportsCameraScanning ? _openScanner : null,
+                      ),
+                      _CreateProjectStep.projectInformation =>
+                        _projectInformation(),
+                      _CreateProjectStep.mainTaxon => _mainTaxon(),
+                      _CreateProjectStep.fieldId => _fieldId(),
+                      _CreateProjectStep.cataloger => _cataloger(),
+                      _CreateProjectStep.review => _review(),
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _welcome() {
-    return FormSection(
-      title: 'Create once for all devices',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Create a new project only for the first device. '
-            'Use QR/Import JSON to transfer project info and its identity.',
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _startNewProject,
-            icon: const Icon(Icons.create_outlined),
-            label: const Text('Create new project'),
-          ),
-          const SizedBox(height: 8),
-          ImportJsonButton(onPressed: _importJson),
-          if (systemPlatform == PlatformType.mobile) ...[
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _openScanner,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Scan project QR'),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -280,15 +279,11 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
 
   Widget _mainTaxon() {
     return FormSection(
-      title: 'Main taxon',
+      title: context.l10n.projectWizardMainTaxon,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Choose the main taxon to tailor NAHPU’s specimen forms and '
-            'defaults on this device. A project can contain multiple taxon '
-            'groups, and you can change the main taxon later in Settings.',
-          ),
+          Text(context.l10n.projectWizardMainTaxonBody),
           const SizedBox(height: 16),
           TaxonGroupFields(
             value: _catalogFmtDraft,
@@ -303,31 +298,29 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
     final storedMode = ref.watch(fieldIdModeNotifierProvider);
     final storedAutoIncrement = ref.watch(projectFieldIdAutoIncrementProvider);
     return FormSection(
-      title: 'Set up field IDs',
+      title: context.l10n.projectWizardFieldIdsTitle,
       child: storedMode.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Text('Could not load field ID settings: $error'),
+        error: (error, _) =>
+            Text(context.l10n.projectWizardFieldIdsLoadError('$error')),
         data: (currentMode) {
           final selectedMode = _fieldIdModeDraft ?? currentMode;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Choose how specimen field IDs are generated. You can change '
-                'this later in Settings > Catalogs > Specimens.',
-              ),
+              Text(context.l10n.projectWizardFieldIdsBody),
               const SizedBox(height: 12),
               SegmentedButton<FieldIdMode>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: FieldIdMode.personnel,
-                    label: Text('Personnel'),
-                    icon: Icon(Icons.person_outline),
+                    label: Text(context.l10n.settingsNavPersonnel),
+                    icon: const Icon(Icons.person_outline),
                   ),
                   ButtonSegment(
                     value: FieldIdMode.project,
-                    label: Text('Project'),
-                    icon: Icon(Icons.tag_outlined),
+                    label: Text(context.l10n.labelTableProject),
+                    icon: const Icon(Icons.tag_outlined),
                   ),
                 ],
                 selected: {selectedMode},
@@ -338,13 +331,12 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
               ),
               const SizedBox(height: 16),
               if (selectedMode == FieldIdMode.personnel)
-                const ListTile(
+                ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.info_outline),
-                  title: Text('A registered Cataloger is required'),
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(context.l10n.projectWizardCatalogerRequired),
                   subtitle: Text(
-                    'Next, choose an eligible Cataloger or create one with '
-                    'initials and a current personal field number.',
+                    context.l10n.projectWizardCatalogerRequiredBody,
                   ),
                 )
               else
@@ -362,9 +354,9 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
       children: [
         TextField(
           controller: _projectCtr.catalogNumberPrefixCtr,
-          decoration: const InputDecoration(
-            labelText: 'Prefix',
-            hintText: 'e.g. NAHPU-',
+          decoration: InputDecoration(
+            labelText: context.l10n.recordsSpecimenPrefix,
+            hintText: context.l10n.projectWizardPrefixHint('NAHPU-'),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -373,25 +365,29 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
-            labelText: 'Current catalog number',
-            hintText: 'Enter the next number',
-            errorText: _projectNumberRequired ? 'Enter a current number' : null,
+            labelText: context.l10n.projectCurrentCatalogNumber,
+            hintText: context.l10n.projectWizardNextNumberHint,
+            errorText: _projectNumberRequired
+                ? context.l10n.projectWizardCurrentNumberRequired
+                : null,
           ),
           onChanged: (_) => setState(() {}),
         ),
         TextField(
           controller: _projectCtr.catalogNumberSuffixCtr,
-          decoration: const InputDecoration(
-            labelText: 'Suffix',
-            hintText: 'e.g. -M',
+          decoration: InputDecoration(
+            labelText: context.l10n.recordsSpecimenSuffix,
+            hintText: context.l10n.projectWizardPrefixHint('-M'),
           ),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 8),
         Text(
-          'Preview: ${_projectCtr.catalogNumberPrefixCtr.text}'
-          '${_projectCtr.currentCatalogNumberCtr.text}'
-          '${_projectCtr.catalogNumberSuffixCtr.text}',
+          context.l10n.recordsSpecimenFieldIdPreview(
+            '${_projectCtr.catalogNumberPrefixCtr.text}'
+            '${_projectCtr.currentCatalogNumberCtr.text}'
+            '${_projectCtr.catalogNumberSuffixCtr.text}',
+          ),
         ),
         const SizedBox(height: 8),
         storedAutoIncrement.when(
@@ -401,7 +397,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
             color: Colors.transparent,
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Auto-increment catalog number'),
+              title: Text(context.l10n.projectWizardAutoIncrementCatalog),
               value: _autoIncrementDraft ?? stored,
               onChanged: (value) => setState(() {
                 _autoIncrementDraft = value;
@@ -420,22 +416,18 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => FormSection(
-            title: 'Cataloger',
-            child: Text('Could not load personnel: $error'),
+            title: context.l10n.projectPersonnelRoleCataloger,
+            child: Text(context.l10n.projectWizardPersonnelLoadError('$error')),
           ),
           data: (personnel) {
             final eligible = personnel.where(_isEligibleCataloger).toList();
             if (eligible.isEmpty) {
               return FormSection(
-                title: 'Create a Cataloger',
+                title: context.l10n.projectWizardCreateCataloger,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'No registered Cataloger is available. Create one now; '
-                      'the role and personal field-number registration are '
-                      'filled automatically.',
-                    ),
+                    Text(context.l10n.projectWizardNoCatalogerBody),
                     const SizedBox(height: 12),
                     _newCatalogerFields(),
                   ],
@@ -444,8 +436,8 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
             }
             return FormSection(
               title: _createNewCataloger
-                  ? 'Create a Cataloger'
-                  : 'Choose a Cataloger',
+                  ? context.l10n.projectWizardCreateCataloger
+                  : context.l10n.projectWizardChooseCataloger,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -455,23 +447,17 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
                   ),
                   const SizedBox(height: 16),
                   if (_createNewCataloger) ...[
-                    const Text(
-                      'Create another Cataloger. The role and personal '
-                      'field-number registration are filled automatically.',
-                    ),
+                    Text(context.l10n.projectWizardCreateAnotherCatalogerBody),
                     const SizedBox(height: 12),
                     _newCatalogerFields(),
                   ] else ...[
-                    const Text(
-                      'Choose the Cataloger whose initials and current field '
-                      'number will be used for personnel field IDs.',
-                    ),
+                    Text(context.l10n.projectWizardChooseCatalogerBody),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _selectedCatalogerUuid,
-                      decoration: const InputDecoration(
-                        labelText: 'Cataloger*',
-                        hintText: 'Choose a Cataloger',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.projectWizardCatalogerLabel,
+                        hintText: context.l10n.projectWizardChooseCataloger,
                       ),
                       items: eligible
                           .map(
@@ -479,7 +465,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
                               value: person.uuid,
                               child: CommonDropdownText(
                                 text:
-                                    '${person.name ?? 'Unnamed'} '
+                                    '${person.name ?? context.l10n.projectPersonnelUnnamed} '
                                     '(${person.initial ?? ''}'
                                     '${person.currentFieldNumber ?? ''})',
                               ),
@@ -504,8 +490,8 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
         TextFormField(
           controller: _catalogerCtr.nameCtr,
           decoration: InputDecoration(
-            labelText: 'Name*',
-            hintText: 'Enter the Cataloger name',
+            labelText: context.l10n.projectPersonnelNameLabel,
+            hintText: context.l10n.projectWizardCatalogerNameHint,
             errorText: _catalogerValidationAttempted
                 ? _catalogerNameError
                 : null,
@@ -517,8 +503,8 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
           maxLength: 5,
           inputFormatters: [LengthLimitingTextInputFormatter(5)],
           decoration: InputDecoration(
-            labelText: 'Initials*',
-            hintText: 'e.g. HH or H-H',
+            labelText: context.l10n.projectPersonnelInitialsLabel,
+            hintText: context.l10n.projectPersonnelInitialsHint,
             errorText: _catalogerValidationAttempted
                 ? _catalogerInitialError
                 : null,
@@ -539,19 +525,19 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
-            labelText: 'Current field number*',
-            hintText: 'Enter the next personal field number',
+            labelText: context.l10n.projectWizardCurrentFieldNumberLabel,
+            hintText: context.l10n.projectWizardCurrentFieldNumberHint,
             errorText: _catalogerValidationAttempted
                 ? _catalogerNumberError
                 : null,
           ),
           onChanged: (_) => setState(() {}),
         ),
-        const ListTile(
+        ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.check_circle_outline),
-          title: Text('Specimen care role: Cataloger'),
-          subtitle: Text('Personal field-number registration enabled'),
+          leading: const Icon(Icons.check_circle_outline),
+          title: Text(context.l10n.projectWizardCatalogerRoleSet),
+          subtitle: Text(context.l10n.projectWizardFieldNumberEnabled),
         ),
       ],
     );
@@ -567,64 +553,69 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
   }
 
   Widget _review() {
+    final l10n = context.l10n;
     final imported = _importedProject != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FormSection(
-          title: imported ? 'Review imported project' : 'Review project',
+          title: imported
+              ? l10n.projectWizardReviewImported
+              : l10n.projectWizardReviewProject,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (imported)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'This project-info transfer preserves the source UUID. '
-                    'Records, personnel, taxa, and device settings are not '
-                    'included.',
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(l10n.projectWizardImportNote),
                 ),
-              _ReviewRow(label: 'Project UUID', value: _projectUuid),
               _ReviewRow(
-                label: 'Project name',
+                label: l10n.recordsCustomFieldProjectUuid,
+                value: _projectUuid,
+              ),
+              _ReviewRow(
+                label: l10n.projectName,
                 value: _projectCtr.projectNameCtr.text,
               ),
               _ReviewRow(
-                label: 'Description',
+                label: l10n.projectDescription,
                 value: _projectCtr.descriptionCtr.text,
               ),
               _ReviewRow(
-                label: 'Principal investigator',
+                label: l10n.projectPrincipalInvestigator,
                 value: _projectCtr.pICtr.text,
               ),
               _ReviewRow(
-                label: 'Accession',
+                label: l10n.projectAccession,
                 value: _projectCtr.accessionCtr.text,
               ),
               _ReviewRow(
-                label: 'Location',
+                label: l10n.projectLocation,
                 value: _projectCtr.locationCtr.text,
               ),
               _ReviewRow(
-                label: 'Time zone',
+                label: l10n.projectTimeZone,
                 value: _projectCtr.timeZoneCtr.text,
               ),
               _ReviewRow(
-                label: 'Start date',
+                label: l10n.projectStartDate,
                 value: _projectCtr.startDateCtr.text,
               ),
-              _ReviewRow(label: 'End date', value: _projectCtr.endDateCtr.text),
               _ReviewRow(
-                label: 'Field ID prefix',
+                label: l10n.projectEndDate,
+                value: _projectCtr.endDateCtr.text,
+              ),
+              _ReviewRow(
+                label: l10n.projectFieldIdPrefix,
                 value: _projectCtr.catalogNumberPrefixCtr.text,
               ),
               _ReviewRow(
-                label: 'Current catalog number',
+                label: l10n.projectCurrentCatalogNumber,
                 value: _projectCtr.currentCatalogNumberCtr.text,
               ),
               _ReviewRow(
-                label: 'Field ID suffix',
+                label: l10n.projectFieldIdSuffix,
                 value: _projectCtr.catalogNumberSuffixCtr.text,
               ),
             ],
@@ -651,35 +642,43 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
   }
 
   Widget _setupReview() {
+    final l10n = context.l10n;
     final cataloger = _selectedCatalogerUuid != null
-        ? 'Existing Cataloger selected'
+        ? l10n.projectWizardExistingCataloger
         : _fieldIdConfigured && _fieldIdModeDraft == FieldIdMode.personnel
         ? _catalogerCtr.nameCtr.text
-        : 'Not configured';
+        : l10n.projectWizardNotConfigured;
     return FormSection(
-      title: 'Device setup',
+      title: l10n.projectWizardDeviceSetup,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ReviewRow(
-            label: 'Main taxon',
+            label: l10n.projectWizardMainTaxon,
             value: _taxonConfigured && _catalogFmtDraft != null
-                ? catalogFmtDisplayName(_catalogFmtDraft!)
-                : 'Keep current setting',
+                ? _catalogFmtDraft!.localizedLabel(l10n)
+                : l10n.projectWizardKeepCurrent,
           ),
           _ReviewRow(
-            label: 'Field ID mode',
+            label: l10n.projectWizardFieldIdMode,
             value: _fieldIdConfigured && _fieldIdModeDraft != null
-                ? _fieldIdModeDraft!.name
-                : 'Keep current setting',
+                ? _fieldIdModeDraft == FieldIdMode.personnel
+                      ? l10n.settingsNavPersonnel
+                      : l10n.labelTableProject
+                : l10n.projectWizardKeepCurrent,
           ),
           if (_fieldIdConfigured && _fieldIdModeDraft == FieldIdMode.project)
             _ReviewRow(
-              label: 'Auto-increment',
-              value: (_autoIncrementDraft ?? false) ? 'On' : 'Off',
+              label: l10n.projectWizardAutoIncrement,
+              value: (_autoIncrementDraft ?? false)
+                  ? l10n.projectOn
+                  : l10n.projectOff,
             ),
           if (_fieldIdConfigured && _fieldIdModeDraft == FieldIdMode.personnel)
-            _ReviewRow(label: 'Cataloger', value: cataloger),
+            _ReviewRow(
+              label: l10n.projectPersonnelRoleCataloger,
+              value: cataloger,
+            ),
         ],
       ),
     );
@@ -687,26 +686,24 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
 
   Widget _taxonomyReadiness() {
     return FormSection(
-      title: 'Taxonomy readiness',
+      title: context.l10n.projectWizardTaxonomyReadiness,
       child: ref
           .watch(taxonRegistryProvider)
           .when(
             loading: () => const LinearProgressIndicator(),
-            error: (_, _) => const Text('Available taxa count is unavailable.'),
+            error: (_, _) =>
+                Text(context.l10n.projectWizardTaxaCountUnavailable),
             data: (taxa) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Available taxa: ${taxa.length}'),
+                Text(context.l10n.projectWizardAvailableTaxa(taxa.length)),
                 if (taxa.isEmpty) ...[
                   const SizedBox(height: 8),
-                  const ListTile(
+                  ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.info_outline),
-                    title: Text('No taxa are available'),
-                    subtitle: Text(
-                      'Add or import taxa in the Taxon Registry before creating '
-                      'a new specimen record.',
-                    ),
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(context.l10n.projectWizardNoTaxa),
+                    subtitle: Text(context.l10n.projectWizardNoTaxaBody),
                   ),
                 ],
               ],
@@ -728,46 +725,38 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Row(
             children: [
-              if (_step != _CreateProjectStep.welcome)
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _back,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Back'),
-                )
-              else
-                TextButton(
-                  onPressed: _saving ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _back,
+                icon: const Icon(Icons.arrow_back),
+                label: Text(context.l10n.sharedBack),
+              ),
               const Spacer(),
               if (skippable)
                 TextButton(
                   onPressed: _saving ? null : _skip,
-                  child: const Text('Skip'),
+                  child: Text(context.l10n.projectWizardSkip),
                 ),
-              if (_step != _CreateProjectStep.welcome) ...[
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  onPressed: _canContinue && !_saving ? _continue : null,
-                  icon: _saving
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          _step == _CreateProjectStep.review
-                              ? Icons.add
-                              : Icons.arrow_forward,
-                        ),
-                  label: Text(
-                    _saving
-                        ? 'Creating…'
-                        : _step == _CreateProjectStep.review
-                        ? 'Create project'
-                        : 'Continue',
-                  ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: _canContinue && !_saving ? _continue : null,
+                icon: _saving
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        _step == _CreateProjectStep.review
+                            ? Icons.add
+                            : Icons.arrow_forward,
+                      ),
+                label: Text(
+                  _saving
+                      ? context.l10n.projectWizardCreating
+                      : _step == _CreateProjectStep.review
+                      ? context.l10n.drawerCreateProject
+                      : context.l10n.sharedContinue,
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -784,24 +773,28 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
 
   String? get _catalogerNameError {
     final value = _catalogerCtr.nameCtr.text.trim();
-    if (value.isEmpty) return 'Cataloger name is required';
-    if (value.length < 3) return 'Name is too short';
-    if (!value.isValidName) return 'Invalid characters';
+    if (value.isEmpty) return context.l10n.projectWizardCatalogerNameRequired;
+    if (value.length < 3) return context.l10n.projectWizardNameTooShort;
+    if (!value.isValidName) return context.l10n.projectWizardInvalidCharacters;
     return null;
   }
 
   String? get _catalogerInitialError {
     final value = _catalogerCtr.initialCtr.text.trim();
-    if (value.isEmpty) return 'Initials are required';
-    if (value.length < 2) return 'Initials are too short';
-    if (!value.isValidInitial) return 'Invalid characters';
+    if (value.isEmpty) return context.l10n.projectWizardInitialsRequired;
+    if (value.length < 2) return context.l10n.projectWizardInitialsTooShort;
+    if (!value.isValidInitial) {
+      return context.l10n.projectWizardInvalidCharacters;
+    }
     return null;
   }
 
   String? get _catalogerNumberError {
     final value = _catalogerCtr.collectorNumCtr.text;
-    if (value.isEmpty) return 'Current field number is required';
-    if (!value.isValidCollNum) return 'Invalid field number';
+    if (value.isEmpty) return context.l10n.projectWizardFieldNumberRequired;
+    if (!value.isValidCollNum) {
+      return context.l10n.projectWizardInvalidFieldNumber;
+    }
     return null;
   }
 
@@ -872,7 +865,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
       if (capture.barcodes.isEmpty ||
           capture.barcodes.first.format != BarcodeFormat.qrCode ||
           capture.barcodes.first.rawValue == null) {
-        throw const FormatException('Invalid project QR code.');
+        throw FormatException(context.l10n.projectInvalidQr);
       }
       final data = ProjectExchangeService.decode(
         capture.barcodes.first.rawValue!,
@@ -900,20 +893,21 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
     final generation = ++_nameValidationGeneration;
     final name = _projectCtr.projectNameCtr.text.trim();
     String? error;
+    final l10n = context.l10n;
     if (name.isEmpty) {
-      error = 'Project name is required';
+      error = l10n.projectNameRequired;
     } else if (name.length < 3) {
-      error = 'Project name is too short';
+      error = l10n.projectNameTooShort;
     } else if (name.length > 25) {
-      error = 'Project name is too long';
+      error = l10n.projectNameTooLong;
     } else if (!name.isValidProjectName) {
-      error = 'Project name is invalid';
+      error = l10n.projectNameInvalid;
     } else {
       final names = await ProjectServices(ref: ref).getAllProjectNames();
       if (names.any(
         (existing) => existing.toLowerCase() == name.toLowerCase(),
       )) {
-        error = 'Project name already exists';
+        error = l10n.projectNameExists;
       }
     }
     if (!mounted || generation != _nameValidationGeneration) return;
@@ -1022,6 +1016,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
   }
 
   Future<void> _createProject() async {
+    final l10n = context.l10n;
     await _validateProjectName();
     if (!_projectNameValid) return;
     setState(() {
@@ -1038,9 +1033,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
     try {
       final services = ProjectServices(ref: ref);
       if (await services.projectUuidExists(_projectUuid)) {
-        throw const FormatException(
-          'A project with this UUID already exists on this device.',
-        );
+        throw FormatException(l10n.projectUuidExists);
       }
       if (_taxonConfigured && _catalogFmtDraft != null) {
         await ref
@@ -1114,7 +1107,7 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
             .set(currentAutoIncrement);
       }
       if (!mounted) return;
-      setState(() => _error = 'Could not create project: $error');
+      setState(() => _error = l10n.projectCreateFailed('$error'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1164,6 +1157,235 @@ class _CreateProjectFormState extends ConsumerState<CreateProjectForm> {
   }
 }
 
+/// First wizard step: create a project on the first device, or bring an
+/// existing one to this device so it keeps the same project identity.
+class _WelcomeStep extends StatelessWidget {
+  const _WelcomeStep({
+    required this.onCreateNew,
+    required this.onImportJson,
+    required this.onCancel,
+    this.onScanQr,
+  });
+
+  final VoidCallback onCreateNew;
+  final VoidCallback onImportJson;
+
+  /// Sits right under the panel: the bottom action bar is hidden on this
+  /// step, so a far corner button would be easy to miss.
+  final VoidCallback onCancel;
+
+  /// Null when this device cannot scan with a camera.
+  final VoidCallback? onScanQr;
+
+  @override
+  Widget build(BuildContext context) {
+    final newProject = _WelcomeNewProject(
+      key: const ValueKey('create-project-welcome-new'),
+      onCreateNew: onCreateNew,
+    );
+    final existingProject = _WelcomeExistingProject(
+      key: const ValueKey('create-project-welcome-existing'),
+      onImportJson: onImportJson,
+      onScanQr: onScanQr,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Two independent panels with a gap, so neither tinted fill nor a
+        // divider ever paints over the other panel's rounded border.
+        LayoutBuilder(
+          key: const ValueKey('create-project-welcome'),
+          builder: (context, constraints) {
+            if (constraints.maxWidth < NahpuBreakpoints.compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  newProject,
+                  const SizedBox(height: NahpuSpacing.lg),
+                  existingProject,
+                ],
+              );
+            }
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: newProject),
+                  const SizedBox(width: NahpuSpacing.lg),
+                  Expanded(child: existingProject),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: NahpuSpacing.lg),
+        Center(
+          child: TextButton.icon(
+            onPressed: onCancel,
+            icon: const Icon(Icons.close),
+            label: Text(context.l10n.commonCancel),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WelcomeNewProject extends StatelessWidget {
+  const _WelcomeNewProject({super.key, required this.onCreateNew});
+
+  final VoidCallback onCreateNew;
+
+  static const _previewSteps = [
+    _CreateProjectStep.projectInformation,
+    _CreateProjectStep.mainTaxon,
+    _CreateProjectStep.fieldId,
+    _CreateProjectStep.review,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return DecoratedBox(
+      decoration: NahpuPanel.decorationOf(context, color: colors.surface),
+      child: Padding(
+        padding: const EdgeInsets.all(NahpuSpacing.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.l10n.projectWizardNewProject,
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: NahpuSpacing.xs),
+            Text(
+              context.l10n.projectWizardFirstDeviceOnly,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: NahpuSpacing.xl),
+            for (final (index, step) in _previewSteps.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: NahpuSpacing.md),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: NahpuControlSize.iconSmall / 2 + NahpuSpacing.xs,
+                      backgroundColor: colors.surfaceContainerHighest,
+                      foregroundColor: colors.onSurfaceVariant,
+                      child: Text(
+                        '${index + 1}',
+                        style: theme.textTheme.labelSmall,
+                      ),
+                    ),
+                    const SizedBox(width: NahpuSpacing.lg),
+                    Expanded(child: Text(step.label(context.l10n))),
+                  ],
+                ),
+              ),
+            const SizedBox(height: NahpuSpacing.md),
+            FilledButton.icon(
+              onPressed: onCreateNew,
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.projectWizardCreateNew),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WelcomeExistingProject extends StatelessWidget {
+  const _WelcomeExistingProject({
+    super.key,
+    required this.onImportJson,
+    this.onScanQr,
+  });
+
+  final VoidCallback onImportJson;
+  final VoidCallback? onScanQr;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final scan = onScanQr;
+    return DecoratedBox(
+      decoration: NahpuPanel.decorationOf(
+        context,
+        color: colors.surfaceContainerLow,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(NahpuSpacing.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.l10n.projectWizardExistingProject,
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: NahpuSpacing.xs),
+            Text(
+              context.l10n.projectWizardImportToDevice,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: NahpuSpacing.xl),
+            if (scan != null) ...[
+              _WelcomeOption(
+                icon: Icons.qr_code_scanner,
+                label: context.l10n.projectWizardScanQr,
+                onTap: scan,
+              ),
+              const SizedBox(height: NahpuSpacing.md),
+            ],
+            _WelcomeOption(
+              icon: Icons.file_download_outlined,
+              label: context.l10n.projectWizardImportJson,
+              onTap: onImportJson,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WelcomeOption extends StatelessWidget {
+  const _WelcomeOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.outlineVariant, width: NahpuStroke.thin),
+        borderRadius: BorderRadius.circular(NahpuRadius.sm),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(label),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
 class _CatalogerSourceChoice extends StatelessWidget {
   const _CatalogerSourceChoice({
     required this.createNew,
@@ -1176,16 +1398,16 @@ class _CatalogerSourceChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<bool>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: false,
-          label: Text('Choose existing'),
-          icon: Icon(Icons.person_search_outlined),
+          label: Text(context.l10n.projectWizardChooseExisting),
+          icon: const Icon(Icons.person_search_outlined),
         ),
         ButtonSegment(
           value: true,
-          label: Text('Create new'),
-          icon: Icon(Icons.person_add_alt_outlined),
+          label: Text(context.l10n.projectWizardCreateNewCataloger),
+          icon: const Icon(Icons.person_add_alt_outlined),
         ),
       ],
       selected: {createNew},
@@ -1225,7 +1447,7 @@ class UuidText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('Project UUID: $uuid');
+    return Text(context.l10n.projectUuidValue(uuid));
   }
 }
 
@@ -1246,7 +1468,7 @@ class QrCaptureButton extends StatelessWidget {
         );
       },
       icon: const Icon(Icons.qr_code_scanner),
-      label: const Text('Scan project QR'),
+      label: Text(context.l10n.projectScanQr),
     );
   }
 }
@@ -1261,7 +1483,7 @@ class ImportJsonButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.file_download_outlined),
-      label: const Text('Import project-info JSON'),
+      label: Text(context.l10n.projectImportInfoJson),
     );
   }
 }

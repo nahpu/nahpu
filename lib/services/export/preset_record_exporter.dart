@@ -12,9 +12,9 @@ import 'package:nahpu/services/narrative/narrative_services.dart';
 import 'package:nahpu/services/providers/database.dart';
 import 'package:nahpu/services/sites/site_services.dart';
 import 'package:nahpu/services/specimens/specimen_services.dart';
+import 'package:nahpu/services/specimens/symbiont_services.dart';
 import 'package:nahpu/services/export/text_replacements.dart';
 import 'package:nahpu/services/types/export.dart';
-import 'package:nahpu/services/types/specimens.dart';
 import 'package:nahpu/screens/templates/template_model.dart'
     show formatTemplateText, truncateTrailingDecimalZeroText;
 import 'package:nahpu/src/rust/api/export.dart';
@@ -145,23 +145,24 @@ class PresetRecordExporter {
             (part) => documentFieldValuesForSpecimenPart(db, part, ref),
           ),
         );
+      case RecordType.symbionts:
+        final symbionts = await SymbiontServices(
+          ref: ref,
+        ).getProjectSymbionts();
+        return Future.wait(
+          symbionts.map(
+            (symbiont) => documentFieldValuesForSymbiont(db, symbiont, ref),
+          ),
+        );
       case RecordType.none:
         return const [];
     }
   }
 
-  Future<List<SpecimenData>> _specimens() async {
-    final service = SpecimenServices(ref: ref);
-    switch (preset.specimenRecordType) {
-      case SpecimenRecordType.allTaxa:
-        return service.getSpecimenList();
-      case SpecimenRecordType.allMammals:
-        return service.getSpecimenListForAllMammals();
-      default:
-        return service.getSpecimenListByTaxonGroup(
-          matchRecordTypeToTaxonGroup(preset.specimenRecordType),
-        );
-    }
+  Future<List<SpecimenData>> _specimens() {
+    return SpecimenServices(
+      ref: ref,
+    ).getSpecimenListByRecordType(preset.specimenRecordType);
   }
 
   PresetExportPreviewData _darwinCorePreviewData(
@@ -768,8 +769,12 @@ List<String> validateExportPreset(ExportPresetModel preset) {
               mapping.nestedFields.length == 1)) {
         errors.add('Nested separators cannot be empty.');
       }
-    } else if (mapping.expression.trim().isEmpty) {
-      errors.add('Scalar mappings require a source expression.');
+    } else if (mapping.expression.trim().isEmpty &&
+        (mapping.headerOverride?.trim().isEmpty ?? true)) {
+      // A named column without an expression is exported blank on purpose.
+      errors.add(
+        'Scalar mappings require a source expression or a column name.',
+      );
     } else if (mapping.textType == kConditionalBracketExportTextType ||
         isConditionalReplacementExportTextType(mapping.textType)) {
       final directSource = RegExp(
@@ -813,7 +818,7 @@ List<String> validateExportPreset(ExportPresetModel preset) {
         mapping.replacementRules[index],
       );
       if (error != null) {
-        errors.add('Replacement rule ${index + 1}: $error');
+        errors.add('Replacement rule ${index + 1}: ${error.message}');
       }
     }
     if (mappingRequiresHeaderOverride(preset.headerFormat, mapping)) {

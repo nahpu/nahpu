@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 import 'package:nahpu/services/specimens/measurement_outlier_services.dart';
 
 /// Warning state and popup handling shared by specimen measurement forms.
@@ -80,7 +81,7 @@ mixin MeasurementOutlierWarnings<
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unusual measurement'),
+        title: Text(context.l10n.specimenUnusualMeasurement),
         content: Text(result.message),
         actions: [
           TextButton(

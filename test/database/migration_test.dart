@@ -34,15 +34,236 @@ void main() {
     20,
     21,
     22,
+    23,
+    24,
+    25,
   ]) {
-    test('upgrade from v$version to v23', () async {
+    test('upgrade from v$version to v26', () async {
       final connection = await verifier.startAt(version);
       final db = Database.forMigrationTesting(connection);
 
-      await verifier.migrateAndValidate(db, 23);
+      await verifier.migrateAndValidate(db, 26);
       await db.close();
     });
   }
+
+  test('v23 to v24 renames collEffort and keeps specimen links', () async {
+    final schema = await verifier.schemaAt(23);
+    final raw = schema.rawDatabase;
+    raw.execute("INSERT INTO project (uuid, name) VALUES ('project', 'Test')");
+    raw.execute(
+      "INSERT INTO collEvent (id, projectUuid) VALUES (1, 'project')",
+    );
+    raw.execute(
+      'INSERT INTO collEffort (id, eventID, method, brand, count, size, notes) '
+      "VALUES (7, 1, 'Pitfall trap', 'Acme', 12, '10 cm', 'Line A')",
+    );
+    raw.execute(
+      'INSERT INTO specimen (uuid, projectUuid, collEventID, collMethodID) '
+      "VALUES ('s1', 'project', 1, 7)",
+    );
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final method = await db.select(db.collMethod).getSingle();
+    expect(method.id, 7);
+    expect(method.eventID, 1);
+    expect(method.method, 'Pitfall trap');
+    expect(method.brand, 'Acme');
+    expect(method.count, 12);
+    expect(method.size, '10 cm');
+    expect(method.notes, 'Line A');
+    final specimen = await db.select(db.specimen).getSingle();
+    expect(specimen.collMethodID, 7);
+    final legacy = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE name = 'collEffort'",
+        )
+        .get();
+    expect(legacy, isEmpty);
+    final specimenSql = await db
+        .customSelect(
+          "SELECT sql FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'specimen'",
+        )
+        .getSingle();
+    expect(specimenSql.read<String>('sql'), isNot(contains('collEffort')));
+
+    await db.close();
+  });
+
+  test('v25 to v26 renames parasites to symbionts', () async {
+    final schema = await verifier.schemaAt(25);
+    final raw = schema.rawDatabase;
+    raw.execute("INSERT INTO project (uuid, name) VALUES ('project', 'Test')");
+    raw.execute(
+      'INSERT INTO specimen (uuid, projectUuid) VALUES '
+      "('host', 'project')",
+    );
+    raw.execute(
+      'INSERT INTO specimenIndividual (id, specimenUuid) VALUES (3, \'host\')',
+    );
+    raw.execute(
+      'INSERT INTO parasiteDetection '
+      '(specimenUuid, parasiteExamined, parasiteDetected) '
+      "VALUES ('host', 1, 1)",
+    );
+    raw.execute(
+      'INSERT INTO parasite (id, specimenUuid, parasiteID, parasiteUuid, '
+      'category) '
+      "VALUES (5, 'host', 'P-1', 'parasite-uuid', 'Ectoparasite')",
+    );
+    raw.execute(
+      'INSERT INTO parasiteIndividual (parasiteID, individualID) VALUES (5, 3)',
+    );
+    raw.execute(
+      'INSERT INTO customFieldDefinition '
+      '(id, uuid, name, type, uiSection, scope) '
+      "VALUES (9, 'field', 'Load', 'number', 'parasite', 'global')",
+    );
+    raw.execute(
+      'INSERT INTO customFieldValue '
+      '(fieldDefinitionId, projectUuid, value, parasiteId) '
+      "VALUES (9, 'project', '12', 5)",
+    );
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final symbiont = await db.select(db.symbiont).getSingle();
+    expect(symbiont.id, 5);
+    expect(symbiont.symbiontID, 'P-1');
+    expect(symbiont.symbiontUuid, 'parasite-uuid');
+    expect(symbiont.category, 'Ectoparasite');
+    expect(symbiont.interactionType, 'Parasitic');
+    final detection = await db.select(db.symbiontDetection).getSingle();
+    expect(detection.symbiontExamined, 1);
+    expect(detection.symbiontDetected, 1);
+    final link = await db.select(db.symbiontIndividual).getSingle();
+    expect(link.symbiontID, 5);
+    expect(link.individualID, 3);
+    final definition = await db.select(db.customFieldDefinition).getSingle();
+    expect(definition.uiSection, 'symbiont');
+    final value = await db.select(db.customFieldValue).getSingle();
+    expect(value.symbiontId, 5);
+
+    // The recreated triggers accept symbiont-owned values.
+    await expectLater(
+      db.customStatement(
+        "UPDATE customFieldValue SET value = '13' WHERE symbiontId = 5",
+      ),
+      completes,
+    );
+    final legacy = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE sql LIKE '%parasite%'",
+        )
+        .get();
+    expect(legacy, isEmpty);
+    await db.close();
+  });
+
+  test('v25 to v26 resumes after a partially applied attempt', () async {
+    final schema = await verifier.schemaAt(25);
+    final raw = schema.rawDatabase;
+    raw.execute(
+      'INSERT INTO parasite (parasiteID, parasiteUuid) '
+      "VALUES ('P-1', 'parasite-uuid')",
+    );
+    // An interrupted v26 attempt can drop the triggers and rename some
+    // tables and columns while user_version stays at 25.
+    raw.execute('DROP TRIGGER custom_field_value_validate_insert');
+    raw.execute('DROP TRIGGER custom_field_value_validate_update');
+    raw.execute('ALTER TABLE parasite RENAME TO symbiont');
+    raw.execute('ALTER TABLE symbiont RENAME COLUMN parasiteID TO symbiontID');
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final symbiont = await db.select(db.symbiont).getSingle();
+    expect(symbiont.symbiontID, 'P-1');
+    expect(symbiont.symbiontUuid, 'parasite-uuid');
+    expect(symbiont.interactionType, 'Parasitic');
+    await db.close();
+  });
+
+  test('v24 to v25 renames the parasite identifier to determiner', () async {
+    final schema = await verifier.schemaAt(24);
+    final raw = schema.rawDatabase;
+    raw.execute("INSERT INTO project (uuid, name) VALUES ('project', 'Test')");
+    raw.execute(
+      "INSERT INTO personnel (uuid, name) VALUES ('person', 'A. Person')",
+    );
+    raw.execute(
+      "INSERT INTO specimen (uuid, projectUuid) VALUES ('host', 'project')",
+    );
+    raw.execute(
+      'INSERT INTO parasite (specimenUuid, parasiteUuid, identifierID) '
+      "VALUES ('host', 'parasite', 'person')",
+    );
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final parasite = await db.select(db.symbiont).getSingle();
+    expect(parasite.determinerID, 'person');
+    expect(parasite.collectorID, isNull);
+    expect(parasite.dateDetermined, isNull);
+    expect(parasite.determinationMethod, isNull);
+    await db.close();
+  });
+
+  test('v24 to v25 resumes after a partially applied attempt', () async {
+    final schema = await verifier.schemaAt(24);
+    final raw = schema.rawDatabase;
+    raw.execute(
+      "INSERT INTO personnel (uuid, name) VALUES ('person', 'A. Person')",
+    );
+    raw.execute(
+      'INSERT INTO parasite (parasiteUuid, identifierID) '
+      "VALUES ('parasite', 'person')",
+    );
+    // An interrupted v25 attempt can rename the column and add some of the
+    // new columns while user_version stays at 24.
+    raw.execute(
+      'ALTER TABLE parasite RENAME COLUMN identifierID TO determinerID',
+    );
+    raw.execute(
+      'ALTER TABLE parasite ADD COLUMN collectorID TEXT '
+      'REFERENCES personnel(uuid)',
+    );
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final parasite = await db.select(db.symbiont).getSingle();
+    expect(parasite.determinerID, 'person');
+    await db.close();
+  });
+
+  test('v23 to v24 resumes after a partially applied attempt', () async {
+    final schema = await verifier.schemaAt(23);
+    final raw = schema.rawDatabase;
+    raw.execute("INSERT INTO project (uuid, name) VALUES ('project', 'Test')");
+    raw.execute(
+      "INSERT INTO collEvent (id, projectUuid) VALUES (1, 'project')",
+    );
+    raw.execute(
+      "INSERT INTO collEffort (id, eventID, method) VALUES (1, 1, 'Net')",
+    );
+    // Drift does not run onUpgrade in a transaction, so an interrupted v24
+    // attempt leaves the table renamed while user_version stays at 23.
+    raw.execute('ALTER TABLE collEffort RENAME TO collMethod');
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await verifier.migrateAndValidate(db, 26);
+
+    final method = await db.select(db.collMethod).getSingle();
+    expect(method.method, 'Net');
+
+    await db.close();
+  });
 
   test('v22 to v23 adds ichthyology tables and preserves data', () async {
     final schema = await verifier.schemaAt(22);
@@ -71,7 +292,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final environment = await db.select(db.environment).getSingle();
     expect(environment.pH, 7.2);
@@ -116,18 +337,18 @@ void main() {
     );
 
     final parasiteId = await db
-        .into(db.parasite)
+        .into(db.symbiont)
         .insert(
-          const ParasiteCompanion(
+          const SymbiontCompanion(
             specimenUuid: Value('fish'),
-            parasiteUuid: Value('parasite-1'),
+            symbiontUuid: Value('parasite-1'),
           ),
         );
     await db
-        .into(db.parasiteIndividual)
+        .into(db.symbiontIndividual)
         .insert(
-          ParasiteIndividualCompanion(
-            parasiteID: Value(parasiteId),
+          SymbiontIndividualCompanion(
+            symbiontID: Value(parasiteId),
             individualID: Value(individualId),
           ),
         );
@@ -137,7 +358,7 @@ void main() {
       individualId,
     ]);
     expect(await db.select(db.specimenPartIndividual).get(), isEmpty);
-    expect(await db.select(db.parasiteIndividual).get(), isEmpty);
+    expect(await db.select(db.symbiontIndividual).get(), isEmpty);
 
     await db.close();
   });
@@ -182,7 +403,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final attribute = await db.select(db.invertebrateAttribute).getSingle();
     expect(attribute.specimenUuid, 'inv');
@@ -267,7 +488,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final attribute = await db.select(db.invertebrateAttribute).getSingle();
     expect(attribute.headWidth, 2.25);
@@ -283,6 +504,165 @@ void main() {
     expect(triggers, hasLength(2));
 
     await db.close();
+  });
+
+  // Releases up to v1.3.0 ran the steps without a transaction, so an attempt
+  // that failed after finishing the step to v$reached left that schema in
+  // place with user_version still at the starting version.
+  group('resumes an earlier attempt', () {
+    for (var reached = 12; reached <= 26; reached++) {
+      for (final from in {2, 6, 11, 12, reached - 1}) {
+        if (from >= reached) continue;
+        test('from v$from that reached v$reached', () async {
+          final schema = await verifier.schemaAt(reached);
+          schema.rawDatabase.execute('PRAGMA user_version = $from');
+          final db = Database.forMigrationTesting(schema.newConnection());
+
+          await verifier.migrateAndValidate(db, 26);
+          await db.close();
+        });
+      }
+    }
+  });
+
+  test('a failed upgrade leaves the starting schema untouched', () async {
+    final schema = await verifier.schemaAt(21);
+    final raw = schema.rawDatabase;
+    raw.execute("INSERT INTO project (uuid, name) VALUES ('project', 'Test')");
+    raw.execute(
+      'INSERT INTO specimen (uuid, projectUuid, taxonGroup) VALUES '
+      "('inv', 'project', 'Arthropods')",
+    );
+    // A stray table v23 cannot reconcile, so the upgrade fails after v22
+    // renamed `arthropodAttribute` and relabeled the specimen.
+    raw.execute('CREATE TABLE symbiontDetection (specimenUuid TEXT)');
+
+    final db = Database.forMigrationTesting(schema.newConnection());
+    await expectLater(
+      verifier.migrateAndValidate(db, 26),
+      throwsA(isA<StateError>()),
+    );
+    await db.close();
+
+    Set<String> tables() => raw
+        .select("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .map((row) => row['name'] as String)
+        .toSet();
+    expect(tables(), contains('arthropodAttribute'));
+    expect(tables(), isNot(contains('invertebrateAttribute')));
+    final environment = raw.select('PRAGMA table_info(environment)');
+    expect(
+      environment.map((row) => row['name']),
+      isNot(contains('conductivity')),
+    );
+    final specimen = raw.select('SELECT taxonGroup FROM specimen');
+    expect(specimen.single['taxonGroup'], 'Arthropods');
+    expect(raw.select('PRAGMA user_version').single.values.single, 21);
+  });
+
+  group('v22 to v26 resumes after an attempt that reached v26', () {
+    Future<InitializedSchema> seededV22() async {
+      final schema = await verifier.schemaAt(22);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO project (uuid, name) VALUES ('project', 'Test')",
+      );
+      raw.execute(
+        'INSERT INTO specimen (uuid, projectUuid, taxonGroup) VALUES '
+        "('inv', 'project', 'Invertebrates')",
+      );
+      raw.execute(
+        'INSERT INTO parasite (specimenUuid, parasiteUuid, parasiteID) '
+        "VALUES ('inv', 'p-uuid', 'P1')",
+      );
+      return schema;
+    }
+
+    Future<void> expectSymbiontKept(InitializedSchema schema) async {
+      final db = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(db, 26);
+      final symbiont = await db.select(db.symbiont).getSingle();
+      expect(symbiont.symbiontUuid, 'p-uuid');
+      expect(symbiont.symbiontID, 'P1');
+      expect(symbiont.interactionType, 'Parasitic');
+      await db.close();
+    }
+
+    test('with every change applied', () async {
+      final schema = await seededV22();
+      final first = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(first, 26);
+      await first.close();
+      // Drift does not run onUpgrade in a transaction, so an attempt that
+      // fails after the v26 renames leaves user_version at 22.
+      schema.rawDatabase.execute('PRAGMA user_version = 22');
+
+      await expectSymbiontKept(schema);
+    });
+
+    // A retry with the v23 step from before the fix recreated an empty
+    // `parasiteIndividual` beside `symbiontIndividual`, then failed in v25.
+    const strayParasiteIndividual =
+        'CREATE TABLE "parasiteIndividual" ("parasiteID" INTEGER NOT NULL, '
+        '"individualID" INTEGER NOT NULL, '
+        'PRIMARY KEY(parasiteID, individualID))';
+
+    Future<InitializedSchema> retriedBeforeFix() async {
+      final schema = await seededV22();
+      final first = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(first, 26);
+      await first.close();
+      final raw = schema.rawDatabase;
+      raw.execute(strayParasiteIndividual);
+      raw.execute(
+        'CREATE INDEX parasite_individual_individual_idx '
+        'ON parasiteIndividual (individualID)',
+      );
+      raw.execute('PRAGMA user_version = 22');
+      return schema;
+    }
+
+    test('with an empty parasiteIndividual left by a retry', () async {
+      final schema = await retriedBeforeFix();
+
+      await expectSymbiontKept(schema);
+    });
+
+    test('keeps a parasiteIndividual that holds records', () async {
+      final schema = await retriedBeforeFix();
+      final raw = schema.rawDatabase;
+      raw.execute(
+        'INSERT INTO parasiteIndividual (parasiteID, individualID) '
+        'VALUES (1, 1)',
+      );
+
+      final db = Database.forMigrationTesting(schema.newConnection());
+      await expectLater(
+        verifier.migrateAndValidate(db, 26),
+        throwsA(isA<StateError>()),
+      );
+      final rows = raw.select('SELECT COUNT(*) AS c FROM parasiteIndividual');
+      expect(rows.single['c'], 1);
+      await db.close();
+    });
+
+    test('with only the v26 table renames applied', () async {
+      final schema = await seededV22();
+      final first = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(first, 25);
+      await first.close();
+      final raw = schema.rawDatabase;
+      raw.execute('DROP TRIGGER IF EXISTS custom_field_value_validate_insert');
+      raw.execute('DROP TRIGGER IF EXISTS custom_field_value_validate_update');
+      raw.execute('ALTER TABLE parasite RENAME TO symbiont');
+      raw.execute('ALTER TABLE parasiteDetection RENAME TO symbiontDetection');
+      raw.execute(
+        'ALTER TABLE parasiteIndividual RENAME TO symbiontIndividual',
+      );
+      raw.execute('PRAGMA user_version = 22');
+
+      await expectSymbiontKept(schema);
+    });
   });
 
   test('v20 to v21 deduplicates localities into shared geography', () async {
@@ -315,7 +695,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final localities = await db.select(db.geography).get();
     expect(localities, hasLength(2));
@@ -366,7 +746,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final preserved = await db.select(db.customFieldValue).getSingle();
     expect(preserved.value, 'Preserved');
@@ -469,7 +849,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final site = await db.select(db.site).getSingle();
     expect(site.siteID, 'SITE-7');
@@ -572,7 +952,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final definition = await db.select(db.customFieldDefinition).getSingle();
     final value = await db.select(db.customFieldValue).getSingle();
@@ -626,7 +1006,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final mammal = await (db.select(
       db.specimen,
@@ -675,11 +1055,11 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final project = await db.select(db.project).getSingle();
     final part = await db.select(db.specimenPart).getSingle();
-    final parasite = await db.select(db.parasite).getSingle();
+    final parasite = await db.select(db.symbiont).getSingle();
     expect(project.currentCatalogNumber, isNull);
     expect(part.storage, 'Ethanol');
     expect(part.storageLocation, isNull);
@@ -695,7 +1075,7 @@ void main() {
     );
     final db = Database.forMigrationTesting(schema.newConnection());
 
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
     await db.close();
   });
 
@@ -707,7 +1087,7 @@ void main() {
     );
     final db = Database.forMigrationTesting(schema.newConnection());
 
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
     final columns = await db
         .customSelect(
           'PRAGMA index_info(site_project_idx)',
@@ -777,7 +1157,7 @@ void main() {
     }
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     for (final entry in legacyToCanonical.entries) {
       final actual = await db
@@ -839,7 +1219,7 @@ void main() {
       );
 
       final db = Database.forMigrationTesting(schema.newConnection());
-      await verifier.migrateAndValidate(db, 23);
+      await verifier.migrateAndValidate(db, 26);
 
       final data = await db.select(db.associatedData).getSingle();
       expect(data.projectUuid, 'project-a');
@@ -895,7 +1275,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final fossilSite = await db.select(db.fossilSite).getSingle();
     expect(fossilSite.siteID, 7);
@@ -955,7 +1335,7 @@ void main() {
     );
 
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final specimens = await db.select(db.specimen).get();
     expect(
@@ -996,7 +1376,7 @@ void main() {
       "('specimen', 1, 1, 'Fleas observed')",
     );
     final db = Database.forMigrationTesting(schema.newConnection());
-    await verifier.migrateAndValidate(db, 23);
+    await verifier.migrateAndValidate(db, 26);
 
     final project = await db.select(db.project).getSingle();
     expect(project.accession, isNull);
@@ -1008,23 +1388,23 @@ void main() {
     expect(taxon.phylum, 'Chordata');
     expect(taxon.taxonRank, 'species');
 
-    final detection = await db.select(db.parasiteDetection).getSingle();
+    final detection = await db.select(db.symbiontDetection).getSingle();
     expect(detection.detectionRemark, 'Fleas observed');
-    expect(await db.select(db.parasite).get(), isEmpty);
+    expect(await db.select(db.symbiont).get(), isEmpty);
 
     await db
-        .into(db.parasite)
+        .into(db.symbiont)
         .insert(
-          ParasiteCompanion.insert(
+          SymbiontCompanion.insert(
             specimenUuid: const Value('specimen'),
             speciesID: const Value(7),
-            identifierID: const Value('identifier'),
-            parasiteUuid: 'parasite-with-identifier',
+            determinerID: const Value('identifier'),
+            symbiontUuid: 'parasite-with-identifier',
           ),
         );
-    final parasite = await db.select(db.parasite).getSingle();
-    expect(parasite.parasiteUuid, 'parasite-with-identifier');
-    expect(parasite.identifierID, 'identifier');
+    final parasite = await db.select(db.symbiont).getSingle();
+    expect(parasite.symbiontUuid, 'parasite-with-identifier');
+    expect(parasite.determinerID, 'identifier');
 
     final tableNames =
         (await db

@@ -152,21 +152,19 @@ void main() {
     );
   });
 
-  testWidgets('a parasite-capable format keeps the parasite step', (
+  testWidgets('a symbiont-capable format keeps the symbiont step', (
     tester,
   ) async {
     await pumpWizard(tester, catalogFmt: CatalogFmt.mammalogy);
 
-    expect(find.widgetWithText(ListTile, 'Parasites'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Symbionts'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Specimens'), findsOneWidget);
   });
 
-  testWidgets('invertebrate zoology drops the parasite step from the rail', (
-    tester,
-  ) async {
+  testWidgets('invertebrate zoology keeps the symbiont step', (tester) async {
     await pumpWizard(tester, catalogFmt: CatalogFmt.invertebrateZoology);
 
-    expect(find.widgetWithText(ListTile, 'Parasites'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Symbionts'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Specimens'), findsOneWidget);
   });
 
@@ -240,7 +238,7 @@ void main() {
       'Sites',
       'Events',
       'Specimens',
-      'Parasites',
+      'Symbionts',
       'Export presets',
       'Finish',
     ]);
@@ -283,7 +281,7 @@ void main() {
     tester,
   ) async {
     await pumpWizard(tester, catalogFmt: CatalogFmt.invertebrateZoology);
-    await advance(tester, 6);
+    await advance(tester, 7);
 
     expect(find.widgetWithText(CheckboxListTile, 'Tissue labels'), findsOne);
     expect(find.text('Mammal field booklet'), findsNothing);

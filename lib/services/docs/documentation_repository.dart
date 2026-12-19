@@ -1,21 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yaml/yaml.dart';
+import 'package:nahpu/services/localization/app_language.dart';
 
-enum DocsLanguage {
-  english('en', 'English', 'EN'),
-  portuguese('pt', 'Português', 'BR'),
-  spanish('es', 'Español', 'ES'),
-  indonesian('id', 'Bahasa Indonesia', 'ID');
+export 'package:nahpu/services/localization/app_language.dart';
 
-  const DocsLanguage(this.code, this.nativeLabel, this.shortLabel);
-
-  final String code;
-  final String nativeLabel;
-
-  /// Two-letter label shown on the compact language chips.
-  final String shortLabel;
-}
+/// Documentation ships in the same languages as the UI, so both share one
+/// list and cannot drift apart.
+typedef DocsLanguage = AppLanguage;
 
 enum InfoTopic {
   projectOverview('project-overview'),
@@ -28,7 +20,7 @@ enum InfoTopic {
   siteCoordinates('site-coordinates'),
   eventOverview('event-overview'),
   eventActivity('event-activity'),
-  eventEffort('event-effort'),
+  eventMethods('event-methods'),
   eventPersonnel('event-personnel'),
   eventWeather('event-weather'),
   specimenGeneralRecord('specimen-general-record'),
@@ -36,7 +28,7 @@ enum InfoTopic {
   specimenCapture('specimen-capture'),
   specimenAttributes('specimen-attributes'),
   specimenParts('specimen-parts'),
-  specimenParasites('specimen-parasites'),
+  specimenSymbionts('specimen-symbionts'),
   associatedData('associated-data'),
   media('media'),
   tabularExportPresets('tabular-export-presets'),
@@ -79,12 +71,14 @@ class CookbookRecipe {
   final MarkdownDocument document;
 }
 
-/// The bundled Cookbook: the Day One walkthrough plus the how-to recipes.
+/// The bundled Cookbook: an overview page plus the how-to recipes.
+///
+/// Day One, the getting-started walkthrough, lives only on the website.
 class Cookbook {
-  const Cookbook({required this.dayOne, required this.categories});
+  const Cookbook({required this.overview, required this.categories});
 
-  /// The getting-started guide, mirrored from the NAHPU documentation site.
-  final MarkdownDocument dayOne;
+  /// The how-to recipes overview, mirrored from the NAHPU documentation site.
+  final MarkdownDocument overview;
 
   final List<CookbookCategory> categories;
 }
@@ -227,7 +221,7 @@ class DocumentationRepository {
   Future<Cookbook> _loadCookbook(DocsLanguage language) async {
     final assets = await _loadAssetPaths();
     final prefix = 'assets/docs/cookbook/${language.code}/';
-    final dayOne = await loadDocument('${prefix}day-one.mdoc');
+    final overview = await loadDocument('${prefix}index.md');
     final recipePaths = assets.where((path) {
       if (!path.startsWith(prefix) || !path.endsWith('.mdoc')) return false;
       final relativeParts = path.substring(prefix.length).split('/');
@@ -273,7 +267,7 @@ class DocumentationRepository {
       final order = left.order.compareTo(right.order);
       return order != 0 ? order : left.title.compareTo(right.title);
     });
-    return Cookbook(dayOne: dayOne, categories: categories);
+    return Cookbook(overview: overview, categories: categories);
   }
 
   Future<List<String>> _loadAssetPaths() async {

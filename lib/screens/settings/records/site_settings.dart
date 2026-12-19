@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nahpu/screens/settings/common.dart';
+import 'package:nahpu/services/localization/type_labels.dart';
 import 'package:nahpu/services/providers/settings.dart';
 import 'package:nahpu/screens/settings/application/map_settings.dart';
 import 'package:nahpu/screens/settings/records/controlled_vocabulary.dart';
 import 'package:nahpu/services/types/sites.dart';
 import 'package:nahpu/services/types/specimens.dart';
+import 'package:nahpu/services/localization/l10n.dart';
 
 class SiteSelection extends ConsumerStatefulWidget {
   const SiteSelection({super.key});
@@ -18,24 +20,27 @@ class SiteSelectionState extends ConsumerState<SiteSelection> {
   @override
   Widget build(BuildContext context) {
     final catalogFmt = ref.watch(catalogFmtNotifierProvider);
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Site settings')),
+      appBar: AppBar(title: Text(l10n.recordsSiteSettings)),
       body: SafeArea(
         child: CommonSettingList(
           sections: [
             const SiteMapSettings(),
             const SiteGeographyFieldSettings(),
-            const ControlledVocabularySetting(
-              title: 'Site types',
+            ControlledVocabularySetting(
+              title: l10n.recordsSiteTypes,
               typePrefKey: siteTypePrefKey,
               fmtPrefKey: siteTypeFmtPrefKey,
-              typeName: 'site type',
+              typeName: l10n.formsVocabSiteType,
+              pluralName: l10n.formsVocabSiteTypePlural,
             ),
-            const ControlledVocabularySetting(
-              title: 'Habitat types',
+            ControlledVocabularySetting(
+              title: l10n.recordsSiteHabitatTypes,
               typePrefKey: habitatTypePrefKey,
               fmtPrefKey: habitatTypeFmtPrefKey,
-              typeName: 'habitat type',
+              typeName: l10n.formsVocabHabitatType,
+              pluralName: l10n.formsVocabHabitatTypePlural,
             ),
             ...catalogFmt.when(
               data: (format) => format == CatalogFmt.paleontology
@@ -63,12 +68,12 @@ class SiteSelectionState extends ConsumerState<SiteSelection> {
               loading: () => const <Widget>[],
               error: (_, _) => const <Widget>[],
             ),
-            const ControlledVocabularySetting(
-              title: 'Datums',
+            ControlledVocabularySetting(
+              title: l10n.recordsSiteDatums,
               typePrefKey: datumPrefKey,
               fmtPrefKey: datumFmtPrefKey,
-              typeName: 'datum',
-              pluralName: 'datums',
+              typeName: l10n.formsVocabDatum,
+              pluralName: l10n.formsVocabDatumPlural,
             ),
           ],
         ),
@@ -83,7 +88,7 @@ class SiteGeographyFieldSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return CommonSettingSection(
-      title: 'Geography fields',
+      title: context.l10n.recordsSiteGeographyFields,
       isDivided: true,
       children: [
         ref
@@ -94,7 +99,9 @@ class SiteGeographyFieldSettings extends ConsumerWidget {
                   for (final field in siteGeographyFields)
                     CheckboxListTile(
                       value: selected.contains(field),
-                      title: Text(siteGeographyFieldLabels[field]!),
+                      title: Text(
+                        siteGeographyFieldLocalizedLabel(context.l10n, field),
+                      ),
                       controlAffinity: ListTileControlAffinity.leading,
                       onChanged: (visible) async {
                         final next = selected.toSet();
@@ -119,8 +126,11 @@ class SiteGeographyFieldSettings extends ConsumerWidget {
                 ],
               ),
               loading: () => const LinearProgressIndicator(),
-              error: (error, _) =>
-                  Text('Unable to load geography fields: $error'),
+              error: (error, _) => Text(
+                context.l10n.recordsSiteGeographyFieldsLoadError(
+                  error.toString(),
+                ),
+              ),
             ),
       ],
     );
@@ -133,12 +143,12 @@ class SiteMapSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return CommonSettingSection(
-      title: 'Maps',
+      title: context.l10n.recordsSiteMaps,
       isDivided: true,
       children: [
         CommonSettingTile(
-          title: 'Map layers',
-          label: 'Choose a base layer or import and manage custom layers',
+          title: context.l10n.recordsSiteMapLayers,
+          label: context.l10n.recordsSiteMapLayersLabel,
           icon: Icons.layers_outlined,
           isNavigation: true,
           onTap: () => Navigator.push(
