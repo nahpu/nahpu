@@ -756,6 +756,8 @@ class DwcBundleWriter extends AppServices {
       ),
       'minimumElevationInMeters': coordinate?.elevationInMeter,
       'maximumElevationInMeters': coordinate?.elevationInMeter,
+      'minimumDepthInMeters': coordinate?.minimumDepthInMeters,
+      'maximumDepthInMeters': coordinate?.maximumDepthInMeters,
       'georeferenceRemarks': coordinate?.notes,
       'recordedBy': _agentNames(recorders),
       'recordedByID': _agentIds(recorders),
@@ -822,6 +824,7 @@ class DwcBundleWriter extends AppServices {
     final values =
         [
               attribute.habitatType,
+              attribute.microhabitat,
               attribute.habitatCondition,
               attribute.habitatDescription,
             ]

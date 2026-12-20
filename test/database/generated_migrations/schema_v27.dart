@@ -683,6 +683,14 @@ class SiteAttribute extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  late final GeneratedColumn<String> microhabitat = GeneratedColumn<String>(
+    'microhabitat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   late final GeneratedColumn<String> habitatCondition = GeneratedColumn<String>(
     'habitatCondition',
     aliasedName,
@@ -712,6 +720,7 @@ class SiteAttribute extends Table with TableInfo {
   List<GeneratedColumn> get $columns => [
     siteID,
     habitatType,
+    microhabitat,
     habitatCondition,
     habitatDescription,
     canopyCover,
@@ -974,6 +983,24 @@ class Coordinate extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  late final GeneratedColumn<double> endDecimalLatitude =
+      GeneratedColumn<double>(
+        'endDecimalLatitude',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  late final GeneratedColumn<double> endDecimalLongitude =
+      GeneratedColumn<double>(
+        'endDecimalLongitude',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
   late final GeneratedColumn<String> verbatimLatitude = GeneratedColumn<String>(
     'verbatimLatitude',
     aliasedName,
@@ -1017,6 +1044,24 @@ class Coordinate extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  late final GeneratedColumn<double> minimumDepthInMeters =
+      GeneratedColumn<double>(
+        'minimumDepthInMeters',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  late final GeneratedColumn<double> maximumDepthInMeters =
+      GeneratedColumn<double>(
+        'maximumDepthInMeters',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
   late final GeneratedColumn<String> datum = GeneratedColumn<String>(
     'datum',
     aliasedName,
@@ -1063,11 +1108,15 @@ class Coordinate extends Table with TableInfo {
     nameId,
     decimalLatitude,
     decimalLongitude,
+    endDecimalLatitude,
+    endDecimalLongitude,
     verbatimLatitude,
     verbatimLongitude,
     verbatimCoordinates,
     verbatimCoordinateSystem,
     elevationInMeter,
+    minimumDepthInMeters,
+    maximumDepthInMeters,
     datum,
     uncertaintyInMeters,
     gpsUnit,
@@ -5311,11 +5360,11 @@ class DatabaseAtV27 extends GeneratedDatabase {
     'CREATE UNIQUE INDEX IF NOT EXISTS custom_field_template_target_idx ON customFieldDefinition (sourceTemplateUuid, scope, ifnull(projectUuid, \'\')) WHERE sourceTemplateUuid IS NOT NULL',
   );
   late final Trigger customFieldValueValidateInsert = Trigger(
-    'CREATE TRIGGER custom_field_value_validate_insert BEFORE INSERT ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
+    'CREATE TRIGGER custom_field_value_validate_insert BEFORE INSERT ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
     'custom_field_value_validate_insert',
   );
   late final Trigger customFieldValueValidateUpdate = Trigger(
-    'CREATE TRIGGER custom_field_value_validate_update BEFORE UPDATE ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
+    'CREATE TRIGGER custom_field_value_validate_update BEFORE UPDATE ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
     'custom_field_value_validate_update',
   );
   late final Index specimenProjectSpeciesIdx = Index(

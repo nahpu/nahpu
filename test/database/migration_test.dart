@@ -1355,6 +1355,101 @@ void main() {
     await db.close();
   });
 
+  test(
+    'v26 to v27 adds aquatic coordinate and habitat columns, keeping rows',
+    () async {
+      final schema = await verifier.schemaAt(26);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO project (uuid, name) VALUES ('project', 'Test')",
+      );
+      raw.execute(
+        "INSERT INTO site (id, projectUuid, siteID) "
+        "VALUES (1, 'project', 'STA-1')",
+      );
+      raw.execute(
+        'INSERT INTO coordinate '
+        '(id, nameId, decimalLatitude, decimalLongitude, elevationInMeter, '
+        "siteID) VALUES (1, 'DREDGE-1', 16.96, 54.75, 0, 1)",
+      );
+      raw.execute(
+        'INSERT INTO siteAttribute (siteID, habitatType, habitatDescription) '
+        "VALUES (1, 'Reef crest', 'Exposed reef')",
+      );
+
+      final db = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(db, 27);
+
+      final coordinate = await db.select(db.coordinate).getSingle();
+      expect(coordinate.nameId, 'DREDGE-1');
+      expect(coordinate.decimalLatitude, 16.96);
+      expect(coordinate.decimalLongitude, 54.75);
+      expect(coordinate.elevationInMeter, 0);
+      expect(coordinate.endDecimalLatitude, isNull);
+      expect(coordinate.endDecimalLongitude, isNull);
+      expect(coordinate.minimumDepthInMeters, isNull);
+      expect(coordinate.maximumDepthInMeters, isNull);
+      final attribute = await db.select(db.siteAttribute).getSingle();
+      expect(attribute.habitatType, 'Reef crest');
+      expect(attribute.habitatDescription, 'Exposed reef');
+      expect(attribute.microhabitat, isNull);
+      await db.close();
+    },
+  );
+
+  test(
+    'v26 to v27 lets aquatic and fossil specimens hold catalog fields',
+    () async {
+      final schema = await verifier.schemaAt(26);
+      final raw = schema.rawDatabase;
+      raw.execute(
+        "INSERT INTO project (uuid, name) VALUES ('project', 'Test')",
+      );
+
+      final db = Database.forMigrationTesting(schema.newConnection());
+      await verifier.migrateAndValidate(db, 27);
+
+      for (final (index, taxonGroup, catalog) in const [
+        (1, 'Aquatic invertebrates', 'aquaticInvertebrates'),
+        (2, 'Fossils', 'paleontology'),
+      ]) {
+        await db.customStatement(
+          'INSERT INTO specimen (uuid, projectUuid, taxonGroup) '
+          "VALUES ('specimen-$index', 'project', '$taxonGroup')",
+        );
+        await db.customStatement(
+          'INSERT INTO customFieldDefinition '
+          '(id, uuid, name, type, uiSection, scope, catalogFormat) VALUES '
+          "($index, 'field-$index', 'Note $index', 'text', "
+          "'specimenAttribute', 'global', '$catalog')",
+        );
+        await db.customStatement(
+          'INSERT INTO customFieldValue '
+          '(fieldDefinitionId, projectUuid, value, specimenUuid) VALUES '
+          "($index, 'project', 'Kept', 'specimen-$index')",
+        );
+      }
+      expect(await db.select(db.customFieldValue).get(), hasLength(2));
+
+      // A format the specimen does not use is still refused.
+      await db.customStatement(
+        'INSERT INTO customFieldDefinition '
+        '(id, uuid, name, type, uiSection, scope, catalogFormat) VALUES '
+        "(3, 'field-3', 'Bird note', 'text', 'specimenAttribute', 'global', "
+        "'ornithology')",
+      );
+      await expectLater(
+        db.customStatement(
+          'INSERT INTO customFieldValue '
+          '(fieldDefinitionId, projectUuid, value, specimenUuid) VALUES '
+          "(3, 'project', 'Refused', 'specimen-1')",
+        ),
+        throwsA(anything),
+      );
+      await db.close();
+    },
+  );
+
   test('v14 to v15 adds columns to the empty parasite table', () async {
     final schema = await verifier.schemaAt(14);
     final raw = schema.rawDatabase;

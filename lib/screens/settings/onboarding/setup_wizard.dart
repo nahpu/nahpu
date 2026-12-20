@@ -345,6 +345,10 @@ class _CatalogFormatTile extends StatelessWidget {
             ],
           ],
         ),
+        subtitle: switch (catalogFmt.localizedDescription(context.l10n)) {
+          final description? => Text(description),
+          null => null,
+        },
         textColor: selected ? colors.onPrimaryContainer : null,
         trailing: selected ? const Icon(Icons.check_rounded) : null,
         iconColor: selected ? colors.onPrimaryContainer : null,

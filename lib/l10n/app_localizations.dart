@@ -19261,7 +19261,7 @@ abstract class AppLocalizations {
   /// No description provided for @siteChangeFormatBody.
   ///
   /// In en, this message translates to:
-  /// **'Changing the format clears the entered coordinate values. Name, elevation, datum, uncertainty, GPS unit, and notes are kept.'**
+  /// **'Changing the format clears the entered coordinate values, including an end position. Name, elevation, depth, datum, uncertainty, GPS unit, and notes are kept.'**
   String get siteChangeFormatBody;
 
   /// No description provided for @siteClearAndSwitch.
@@ -21966,6 +21966,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the preparation history.'**
   String get specimenPreparationLoadError;
+
+  /// Catalog format (taxon discipline).
+  ///
+  /// In en, this message translates to:
+  /// **'Aquatic invertebrates'**
+  String get labelCatalogFormatAquaticInvertebrates;
+
+  /// Subtitle of the Aquatic invertebrates catalog format choice.
+  ///
+  /// In en, this message translates to:
+  /// **'For marine and freshwater invertebrates. Adds depth fields to coordinates.'**
+  String get catalogFormatAquaticInvertebratesDescription;
+
+  /// No description provided for @siteMacrohabitat.
+  ///
+  /// In en, this message translates to:
+  /// **'Macrohabitat'**
+  String get siteMacrohabitat;
+
+  /// No description provided for @siteMacrohabitatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g., sandy bottom with rocks'**
+  String get siteMacrohabitatHint;
+
+  /// No description provided for @siteMicrohabitat.
+  ///
+  /// In en, this message translates to:
+  /// **'Microhabitat'**
+  String get siteMicrohabitat;
+
+  /// No description provided for @siteMicrohabitatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g., in sand, under a rock'**
+  String get siteMicrohabitatHint;
+
+  /// No description provided for @siteEndOfSample.
+  ///
+  /// In en, this message translates to:
+  /// **'End of sample'**
+  String get siteEndOfSample;
+
+  /// No description provided for @siteEndOfSampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, for a dredge or transect. Leave blank for a single point.'**
+  String get siteEndOfSampleHint;
+
+  /// No description provided for @siteEndUtmCoordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'End UTM coordinate'**
+  String get siteEndUtmCoordinate;
+
+  /// No description provided for @siteEndLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'End latitude'**
+  String get siteEndLatitude;
+
+  /// No description provided for @siteEndLatitudeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an end latitude'**
+  String get siteEndLatitudeHint;
+
+  /// No description provided for @siteEndLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'End longitude'**
+  String get siteEndLongitude;
+
+  /// No description provided for @siteEndLongitudeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an end longitude'**
+  String get siteEndLongitudeHint;
+
+  /// No description provided for @siteMinimumDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum depth (m)'**
+  String get siteMinimumDepth;
+
+  /// No description provided for @siteMinimumDepthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a minimum depth'**
+  String get siteMinimumDepthHint;
+
+  /// No description provided for @siteMaximumDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum depth (m)'**
+  String get siteMaximumDepth;
+
+  /// No description provided for @siteMaximumDepthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a maximum depth'**
+  String get siteMaximumDepthHint;
+
+  /// No description provided for @siteIncompleteEndPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both the end latitude and the end longitude, or leave both blank.'**
+  String get siteIncompleteEndPosition;
+
+  /// No description provided for @siteDepthRangeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The minimum depth must not be greater than the maximum depth.'**
+  String get siteDepthRangeInvalid;
+
+  /// No description provided for @siteDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get siteDepth;
+
+  /// Depth range of a coordinate, in meters.
+  ///
+  /// In en, this message translates to:
+  /// **'{minimum}–{maximum} m'**
+  String siteDepthRange(String minimum, String maximum);
+
+  /// No description provided for @siteDepthMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m minimum'**
+  String siteDepthMinimum(String value);
+
+  /// No description provided for @siteDepthMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m maximum'**
+  String siteDepthMaximum(String value);
+
+  /// Map label for the end point of a dredge or transect.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (end)'**
+  String siteCoordinateEndName(String name);
 }
 
 class _AppLocalizationsDelegate

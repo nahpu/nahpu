@@ -172,6 +172,7 @@ const List<String> symbiontExportList = [
 const siteExportList = [
   'site::site',
   'siteAttribute::habitatType',
+  'siteAttribute::microhabitat',
   'siteAttribute::habitatCondition',
   'siteAttribute::habitatDescription',
   'siteAttribute::canopyCover',

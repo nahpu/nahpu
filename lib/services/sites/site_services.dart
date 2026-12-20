@@ -72,6 +72,7 @@ class SiteServices extends AppServices {
         SiteAttributeCompanion(
           siteID: db.Value(id),
           habitatType: db.Value(attribute?.habitatType),
+          microhabitat: db.Value(attribute?.microhabitat),
           habitatCondition: db.Value(attribute?.habitatCondition),
           habitatDescription: db.Value(attribute?.habitatDescription),
           canopyCover: db.Value(attribute?.canopyCover),
@@ -239,6 +240,7 @@ class SiteSearchServices {
           _isMatch(site.locality, query) ||
           _isMatch(site.remark, query) ||
           _isMatch(attribute?.habitatType, query) ||
+          _isMatch(attribute?.microhabitat, query) ||
           _isMatch(attribute?.habitatCondition, query) ||
           _isMatch(attribute?.habitatDescription, query) ||
           _isMatch(attribute?.canopyCover, query);

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nahpu/services/database/project_queries.dart';
 import 'package:nahpu/services/sites/site_copy_services.dart';
+import 'package:nahpu/services/providers/settings.dart';
 import 'package:nahpu/services/types/sites.dart';
+import 'package:nahpu/services/types/specimens.dart';
 import 'package:nahpu/services/types/geography.dart';
 import 'package:nahpu/services/localization/l10n.dart';
 import 'package:nahpu/services/localization/type_labels.dart';
@@ -187,7 +189,7 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
 
   Widget get _fieldContent {
     final source = _source!;
-    final fields = SiteCopyField.values;
+    final fields = _copyFields;
     final availableFields = fields
         .where((field) => _hasSourceValue(field, source))
         .toSet();
@@ -223,7 +225,7 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
                       _CopySelectionTile(
                         key: ValueKey('copy-field-tile-${field.name}'),
                         selected: _selectedFields.contains(field),
-                        title: field.localizedLabel(context.l10n),
+                        title: _fieldLabel(context.l10n, field),
                         subtitle: _hasSourceValue(field, source)
                             ? _fieldSubtitle(context.l10n, field, source)
                             : context.l10n.siteNoDataInSource,
@@ -302,7 +304,7 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
           siteId: _site!.id,
         );
         if (!mounted) return;
-        final available = SiteCopyField.values
+        final available = _copyFields
             .where((field) => _hasSourceValue(field, source))
             .toSet();
         setState(() {
@@ -352,6 +354,25 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
     });
   }
 
+  bool get _showAquaticHabitat => ref
+      .read(catalogFmtNotifierProvider)
+      .maybeWhen(
+        data: (catalogFmt) => catalogFmt == CatalogFmt.aquaticInvertebrates,
+        orElse: () => false,
+      );
+
+  List<SiteCopyField> get _copyFields => [
+    for (final field in SiteCopyField.values)
+      if (_showAquaticHabitat || field != SiteCopyField.microhabitat) field,
+  ];
+
+  String _fieldLabel(AppLocalizations l10n, SiteCopyField field) {
+    if (_showAquaticHabitat && field == SiteCopyField.habitatType) {
+      return l10n.siteMacrohabitat;
+    }
+    return field.localizedLabel(l10n);
+  }
+
   bool _hasSourceValue(SiteCopyField field, SiteCopySource source) {
     final value = switch (field) {
       SiteCopyField.siteId => source.site.siteID,
@@ -365,6 +386,7 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
       SiteCopyField.locality => source.site.locality,
       SiteCopyField.remark => source.site.remark,
       SiteCopyField.habitatType => source.attribute?.habitatType,
+      SiteCopyField.microhabitat => source.attribute?.microhabitat,
       SiteCopyField.habitatCondition => source.attribute?.habitatCondition,
       SiteCopyField.habitatDescription => source.attribute?.habitatDescription,
       SiteCopyField.canopyCover => source.attribute?.canopyCover,
@@ -396,6 +418,7 @@ class _SiteCopyDialogState extends ConsumerState<SiteCopyDialog> {
       SiteCopyField.locality => source.site.locality,
       SiteCopyField.remark => source.site.remark,
       SiteCopyField.habitatType => source.attribute?.habitatType,
+      SiteCopyField.microhabitat => source.attribute?.microhabitat,
       SiteCopyField.habitatCondition => source.attribute?.habitatCondition,
       SiteCopyField.habitatDescription => source.attribute?.habitatDescription,
       SiteCopyField.canopyCover => source.attribute?.canopyCover,

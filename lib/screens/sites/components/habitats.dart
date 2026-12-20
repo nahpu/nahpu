@@ -12,6 +12,7 @@ import 'package:nahpu/services/settings/controlled_vocabulary_services.dart';
 import 'package:nahpu/screens/shared/forms/custom_fields.dart';
 import 'package:nahpu/services/types/custom_field.dart';
 import 'package:nahpu/services/localization/l10n.dart';
+import 'package:nahpu/services/types/specimens.dart';
 
 class Habitat extends ConsumerWidget {
   const Habitat({
@@ -27,6 +28,12 @@ class Habitat extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final showAquaticHabitat = ref
+        .watch(catalogFmtNotifierProvider)
+        .maybeWhen(
+          data: (catalogFmt) => catalogFmt == CatalogFmt.aquaticInvertebrates,
+          orElse: () => false,
+        );
     return FormCard(
       title: context.l10n.labelFieldSectionSiteAttributes,
       infoTopic: InfoTopic.siteHabitat,
@@ -38,52 +45,81 @@ class Habitat extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Column(
               children: [
-                ref
-                    .watch(
-                      effectiveUserDefinedFieldProvider(habitatTypePrefKey),
-                    )
-                    .when(
-                      data: (data) {
-                        final current = siteFormCtr.habitatTypeCtr.text;
-                        final options = includeCurrentVocabularyValue(
-                          data,
-                          current.isEmpty ? null : current,
-                        );
-                        final items = options
-                            .map(
-                              (e) => DropdownMenuItem<String?>(
-                                value: e,
-                                child: CommonDropdownText(text: e),
-                              ),
-                            )
-                            .toList();
-
-                        final initialValue = current.isEmpty ? null : current;
-
-                        return DropdownButtonFormField<String?>(
-                          isExpanded: true,
-                          initialValue: initialValue,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.siteHabitatType,
-                            hintText: context.l10n.siteHabitatTypeHint,
-                          ),
-                          items: items,
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                              siteFormCtr.habitatTypeCtr.text = newValue;
-                              SiteServices(ref: ref).updateSiteAttribute(
-                                id,
-                                SiteAttributeCompanion(
-                                  habitatType: db.Value(newValue),
-                                ),
-                              );
-                            }
-                          },
-                        );
-                      },
-                      loading: () => const CommonProgressIndicator(),
-                      error: (e, _) => Text(e.toString()),
+                if (showAquaticHabitat)
+                  TextFormField(
+                    controller: siteFormCtr.habitatTypeCtr,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.siteMacrohabitat,
+                      hintText: context.l10n.siteMacrohabitatHint,
                     ),
+                    onChanged: (value) {
+                      SiteServices(ref: ref).updateSiteAttribute(
+                        id,
+                        SiteAttributeCompanion(habitatType: db.Value(value)),
+                      );
+                    },
+                  )
+                else
+                  ref
+                      .watch(
+                        effectiveUserDefinedFieldProvider(habitatTypePrefKey),
+                      )
+                      .when(
+                        data: (data) {
+                          final current = siteFormCtr.habitatTypeCtr.text;
+                          final options = includeCurrentVocabularyValue(
+                            data,
+                            current.isEmpty ? null : current,
+                          );
+                          final items = options
+                              .map(
+                                (e) => DropdownMenuItem<String?>(
+                                  value: e,
+                                  child: CommonDropdownText(text: e),
+                                ),
+                              )
+                              .toList();
+
+                          final initialValue = current.isEmpty ? null : current;
+
+                          return DropdownButtonFormField<String?>(
+                            isExpanded: true,
+                            initialValue: initialValue,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.siteHabitatType,
+                              hintText: context.l10n.siteHabitatTypeHint,
+                            ),
+                            items: items,
+                            onChanged: (String? newValue) {
+                              if (newValue != null) {
+                                siteFormCtr.habitatTypeCtr.text = newValue;
+                                SiteServices(ref: ref).updateSiteAttribute(
+                                  id,
+                                  SiteAttributeCompanion(
+                                    habitatType: db.Value(newValue),
+                                  ),
+                                );
+                              }
+                            },
+                          );
+                        },
+                        loading: () => const CommonProgressIndicator(),
+                        error: (e, _) => Text(e.toString()),
+                      ),
+                if (showAquaticHabitat)
+                  TextFormField(
+                    controller: siteFormCtr.microhabitatCtr,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.siteMicrohabitat,
+                      hintText: context.l10n.siteMicrohabitatHint,
+                    ),
+                    onChanged: (String? value) {
+                      SiteServices(ref: ref).updateSiteAttribute(
+                        id,
+                        SiteAttributeCompanion(microhabitat: db.Value(value)),
+                      );
+                    },
+                  ),
                 TextFormField(
                   controller: siteFormCtr.habitatConditionCtr,
                   decoration: InputDecoration(

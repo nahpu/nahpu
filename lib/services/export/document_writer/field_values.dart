@@ -125,6 +125,7 @@ Future<Map<String, String>> documentFieldValuesForSite(
 
   m['site::site'] = s.siteID ?? '';
   m['siteAttribute::habitatType'] = attribute?.habitatType ?? '';
+  m['siteAttribute::microhabitat'] = attribute?.microhabitat ?? '';
   m['site::habitatType'] = attribute?.habitatType ?? '';
   m['geography::country'] = s.country ?? '';
   m['geography::islandGroup'] = s.islandGroup ?? '';
@@ -179,6 +180,10 @@ Map<String, String> buildCoordinateFieldValues(
     'decimalLatitude',
     'decimalLongitude',
     'elevationInMeter',
+    'minimumDepthInMeters',
+    'maximumDepthInMeters',
+    'endDecimalLatitude',
+    'endDecimalLongitude',
     'datum',
     'uncertaintyInMeters',
     'gpsUnit',

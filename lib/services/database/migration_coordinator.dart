@@ -65,18 +65,59 @@ class _MigrationCoordinator {
   }
 }
 
-/// Adds `preparationHistory`, the dated preparation steps of a specimen.
+/// Adds `preparationHistory`, the aquatic coordinate and habitat columns, and
+/// custom-field triggers that know the aquatic and paleontology formats.
 class _Version27Migration {
   const _Version27Migration(this.db);
 
   final Database db;
+
+  /// Columns added in v27, as (table, column, definition).
+  static const List<(String, String, String)> _columns = [
+    ('coordinate', 'endDecimalLatitude', 'endDecimalLatitude REAL'),
+    ('coordinate', 'endDecimalLongitude', 'endDecimalLongitude REAL'),
+    ('coordinate', 'minimumDepthInMeters', 'minimumDepthInMeters REAL'),
+    ('coordinate', 'maximumDepthInMeters', 'maximumDepthInMeters REAL'),
+    ('siteAttribute', 'microhabitat', 'microhabitat TEXT'),
+  ];
 
   Future<void> upgrade(Migrator migrator) async {
     // Raw SQL so later schema changes to the generated table do not change
     // what this step creates. `IF NOT EXISTS` lets an interrupted attempt rerun.
     await db.customStatement(_v27PreparationHistoryTable);
     await db.customStatement(_v27PreparationHistorySpecimenIdx);
+    for (final (table, name, definition) in _columns) {
+      if (!(await _columnNames(table)).contains(name)) {
+        await db.customStatement('ALTER TABLE "$table" ADD COLUMN $definition');
+      }
+    }
+    // Recreated so custom fields scoped to `aquaticInvertebrates` and
+    // `paleontology` match their specimens.
+    for (final name in const [
+      'custom_field_value_validate_insert',
+      'custom_field_value_validate_update',
+    ]) {
+      await db.customStatement('DROP TRIGGER IF EXISTS $name');
+    }
+    await migrator.create(db.customFieldValueValidateInsert);
+    await migrator.create(db.customFieldValueValidateUpdate);
+    await _validate();
+  }
+
+  Future<void> _validate() async {
     await db._requireTable('preparationHistory');
+    for (final (table, name, _) in _columns) {
+      if (!(await _columnNames(table)).contains(name)) {
+        throw StateError('Database migration is missing $table.$name.');
+      }
+    }
+  }
+
+  Future<Set<String>> _columnNames(String table) async {
+    final columns = await db
+        .customSelect('PRAGMA table_info("$table")', readsFrom: const {})
+        .get();
+    return columns.map((row) => row.read<String>('name')).toSet();
   }
 }
 

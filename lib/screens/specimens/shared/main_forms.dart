@@ -147,6 +147,7 @@ class SpecimenAttributeForms extends StatelessWidget {
           specimenUuid: specimenUuid,
         );
       case CatalogFmt.invertebrateZoology:
+      case CatalogFmt.aquaticInvertebrates:
         return InvertebrateAttributeForms(
           useHorizontalLayout: useHorizontalLayout,
           specimenUuid: specimenUuid,

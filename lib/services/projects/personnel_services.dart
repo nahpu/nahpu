@@ -200,6 +200,7 @@ class PersonnelImageService {
         return _getMammalAvatar();
       case CatalogFmt.herpetology:
       case CatalogFmt.invertebrateZoology:
+      case CatalogFmt.aquaticInvertebrates:
       case CatalogFmt.ichthyology:
       case CatalogFmt.paleontology:
         return _getMammalAvatar();

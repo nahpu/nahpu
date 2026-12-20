@@ -11581,7 +11581,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get siteChangeFormatBody =>
-      'Mengubah format akan menghapus nilai koordinat yang dimasukkan. Nama, elevasi, datum, ketidakpastian, unit GPS, dan catatan tetap disimpan.';
+      'Mengubah format akan menghapus nilai koordinat yang dimasukkan, termasuk posisi akhir. Nama, elevasi, kedalaman, datum, ketidakpastian, unit GPS, dan catatan tetap disimpan.';
 
   @override
   String get siteClearAndSwitch => 'Hapus dan ganti';
@@ -13295,4 +13295,88 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get specimenPreparationLoadError =>
       'Riwayat preparasi tidak dapat dimuat.';
+
+  @override
+  String get labelCatalogFormatAquaticInvertebrates => 'Invertebrata akuatik';
+
+  @override
+  String get catalogFormatAquaticInvertebratesDescription =>
+      'Untuk invertebrata laut dan air tawar. Menambahkan kolom kedalaman pada koordinat.';
+
+  @override
+  String get siteMacrohabitat => 'Makrohabitat';
+
+  @override
+  String get siteMacrohabitatHint => 'Mis., dasar berpasir dengan batu';
+
+  @override
+  String get siteMicrohabitat => 'Mikrohabitat';
+
+  @override
+  String get siteMicrohabitatHint => 'Mis., di pasir, di bawah batu';
+
+  @override
+  String get siteEndOfSample => 'Akhir sampel';
+
+  @override
+  String get siteEndOfSampleHint =>
+      'Opsional, untuk pengerukan atau transek. Kosongkan untuk satu titik.';
+
+  @override
+  String get siteEndUtmCoordinate => 'Koordinat UTM akhir';
+
+  @override
+  String get siteEndLatitude => 'Lintang akhir';
+
+  @override
+  String get siteEndLatitudeHint => 'Tambahkan lintang akhir';
+
+  @override
+  String get siteEndLongitude => 'Bujur akhir';
+
+  @override
+  String get siteEndLongitudeHint => 'Tambahkan bujur akhir';
+
+  @override
+  String get siteMinimumDepth => 'Kedalaman minimum (m)';
+
+  @override
+  String get siteMinimumDepthHint => 'Tambahkan kedalaman minimum';
+
+  @override
+  String get siteMaximumDepth => 'Kedalaman maksimum (m)';
+
+  @override
+  String get siteMaximumDepthHint => 'Tambahkan kedalaman maksimum';
+
+  @override
+  String get siteIncompleteEndPosition =>
+      'Isi lintang dan bujur akhir, atau kosongkan keduanya.';
+
+  @override
+  String get siteDepthRangeInvalid =>
+      'Kedalaman minimum tidak boleh lebih besar dari kedalaman maksimum.';
+
+  @override
+  String get siteDepth => 'Kedalaman';
+
+  @override
+  String siteDepthRange(String minimum, String maximum) {
+    return '$minimum–$maximum m';
+  }
+
+  @override
+  String siteDepthMinimum(String value) {
+    return 'Minimum $value m';
+  }
+
+  @override
+  String siteDepthMaximum(String value) {
+    return 'Maksimum $value m';
+  }
+
+  @override
+  String siteCoordinateEndName(String name) {
+    return '$name (akhir)';
+  }
 }

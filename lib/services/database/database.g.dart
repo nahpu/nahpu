@@ -3439,6 +3439,17 @@ class SiteAttribute extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _microhabitatMeta = const VerificationMeta(
+    'microhabitat',
+  );
+  late final GeneratedColumn<String> microhabitat = GeneratedColumn<String>(
+    'microhabitat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _habitatConditionMeta = const VerificationMeta(
     'habitatCondition',
   );
@@ -3476,6 +3487,7 @@ class SiteAttribute extends Table
   List<GeneratedColumn> get $columns => [
     siteID,
     habitatType,
+    microhabitat,
     habitatCondition,
     habitatDescription,
     canopyCover,
@@ -3504,6 +3516,15 @@ class SiteAttribute extends Table
         habitatType.isAcceptableOrUnknown(
           data['habitatType']!,
           _habitatTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('microhabitat')) {
+      context.handle(
+        _microhabitatMeta,
+        microhabitat.isAcceptableOrUnknown(
+          data['microhabitat']!,
+          _microhabitatMeta,
         ),
       );
     }
@@ -3551,6 +3572,10 @@ class SiteAttribute extends Table
         DriftSqlType.string,
         data['${effectivePrefix}habitatType'],
       ),
+      microhabitat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}microhabitat'],
+      ),
       habitatCondition: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}habitatCondition'],
@@ -3583,12 +3608,14 @@ class SiteAttributeData extends DataClass
     implements Insertable<SiteAttributeData> {
   final int? siteID;
   final String? habitatType;
+  final String? microhabitat;
   final String? habitatCondition;
   final String? habitatDescription;
   final String? canopyCover;
   const SiteAttributeData({
     this.siteID,
     this.habitatType,
+    this.microhabitat,
     this.habitatCondition,
     this.habitatDescription,
     this.canopyCover,
@@ -3601,6 +3628,9 @@ class SiteAttributeData extends DataClass
     }
     if (!nullToAbsent || habitatType != null) {
       map['habitatType'] = Variable<String>(habitatType);
+    }
+    if (!nullToAbsent || microhabitat != null) {
+      map['microhabitat'] = Variable<String>(microhabitat);
     }
     if (!nullToAbsent || habitatCondition != null) {
       map['habitatCondition'] = Variable<String>(habitatCondition);
@@ -3622,6 +3652,9 @@ class SiteAttributeData extends DataClass
       habitatType: habitatType == null && nullToAbsent
           ? const Value.absent()
           : Value(habitatType),
+      microhabitat: microhabitat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(microhabitat),
       habitatCondition: habitatCondition == null && nullToAbsent
           ? const Value.absent()
           : Value(habitatCondition),
@@ -3642,6 +3675,7 @@ class SiteAttributeData extends DataClass
     return SiteAttributeData(
       siteID: serializer.fromJson<int?>(json['siteID']),
       habitatType: serializer.fromJson<String?>(json['habitatType']),
+      microhabitat: serializer.fromJson<String?>(json['microhabitat']),
       habitatCondition: serializer.fromJson<String?>(json['habitatCondition']),
       habitatDescription: serializer.fromJson<String?>(
         json['habitatDescription'],
@@ -3655,6 +3689,7 @@ class SiteAttributeData extends DataClass
     return <String, dynamic>{
       'siteID': serializer.toJson<int?>(siteID),
       'habitatType': serializer.toJson<String?>(habitatType),
+      'microhabitat': serializer.toJson<String?>(microhabitat),
       'habitatCondition': serializer.toJson<String?>(habitatCondition),
       'habitatDescription': serializer.toJson<String?>(habitatDescription),
       'canopyCover': serializer.toJson<String?>(canopyCover),
@@ -3664,12 +3699,14 @@ class SiteAttributeData extends DataClass
   SiteAttributeData copyWith({
     Value<int?> siteID = const Value.absent(),
     Value<String?> habitatType = const Value.absent(),
+    Value<String?> microhabitat = const Value.absent(),
     Value<String?> habitatCondition = const Value.absent(),
     Value<String?> habitatDescription = const Value.absent(),
     Value<String?> canopyCover = const Value.absent(),
   }) => SiteAttributeData(
     siteID: siteID.present ? siteID.value : this.siteID,
     habitatType: habitatType.present ? habitatType.value : this.habitatType,
+    microhabitat: microhabitat.present ? microhabitat.value : this.microhabitat,
     habitatCondition: habitatCondition.present
         ? habitatCondition.value
         : this.habitatCondition,
@@ -3684,6 +3721,9 @@ class SiteAttributeData extends DataClass
       habitatType: data.habitatType.present
           ? data.habitatType.value
           : this.habitatType,
+      microhabitat: data.microhabitat.present
+          ? data.microhabitat.value
+          : this.microhabitat,
       habitatCondition: data.habitatCondition.present
           ? data.habitatCondition.value
           : this.habitatCondition,
@@ -3701,6 +3741,7 @@ class SiteAttributeData extends DataClass
     return (StringBuffer('SiteAttributeData(')
           ..write('siteID: $siteID, ')
           ..write('habitatType: $habitatType, ')
+          ..write('microhabitat: $microhabitat, ')
           ..write('habitatCondition: $habitatCondition, ')
           ..write('habitatDescription: $habitatDescription, ')
           ..write('canopyCover: $canopyCover')
@@ -3712,6 +3753,7 @@ class SiteAttributeData extends DataClass
   int get hashCode => Object.hash(
     siteID,
     habitatType,
+    microhabitat,
     habitatCondition,
     habitatDescription,
     canopyCover,
@@ -3722,6 +3764,7 @@ class SiteAttributeData extends DataClass
       (other is SiteAttributeData &&
           other.siteID == this.siteID &&
           other.habitatType == this.habitatType &&
+          other.microhabitat == this.microhabitat &&
           other.habitatCondition == this.habitatCondition &&
           other.habitatDescription == this.habitatDescription &&
           other.canopyCover == this.canopyCover);
@@ -3730,6 +3773,7 @@ class SiteAttributeData extends DataClass
 class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
   final Value<int?> siteID;
   final Value<String?> habitatType;
+  final Value<String?> microhabitat;
   final Value<String?> habitatCondition;
   final Value<String?> habitatDescription;
   final Value<String?> canopyCover;
@@ -3737,6 +3781,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
   const SiteAttributeCompanion({
     this.siteID = const Value.absent(),
     this.habitatType = const Value.absent(),
+    this.microhabitat = const Value.absent(),
     this.habitatCondition = const Value.absent(),
     this.habitatDescription = const Value.absent(),
     this.canopyCover = const Value.absent(),
@@ -3745,6 +3790,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
   SiteAttributeCompanion.insert({
     this.siteID = const Value.absent(),
     this.habitatType = const Value.absent(),
+    this.microhabitat = const Value.absent(),
     this.habitatCondition = const Value.absent(),
     this.habitatDescription = const Value.absent(),
     this.canopyCover = const Value.absent(),
@@ -3753,6 +3799,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
   static Insertable<SiteAttributeData> custom({
     Expression<int>? siteID,
     Expression<String>? habitatType,
+    Expression<String>? microhabitat,
     Expression<String>? habitatCondition,
     Expression<String>? habitatDescription,
     Expression<String>? canopyCover,
@@ -3761,6 +3808,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
     return RawValuesInsertable({
       if (siteID != null) 'siteID': siteID,
       if (habitatType != null) 'habitatType': habitatType,
+      if (microhabitat != null) 'microhabitat': microhabitat,
       if (habitatCondition != null) 'habitatCondition': habitatCondition,
       if (habitatDescription != null) 'habitatDescription': habitatDescription,
       if (canopyCover != null) 'canopyCover': canopyCover,
@@ -3771,6 +3819,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
   SiteAttributeCompanion copyWith({
     Value<int?>? siteID,
     Value<String?>? habitatType,
+    Value<String?>? microhabitat,
     Value<String?>? habitatCondition,
     Value<String?>? habitatDescription,
     Value<String?>? canopyCover,
@@ -3779,6 +3828,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
     return SiteAttributeCompanion(
       siteID: siteID ?? this.siteID,
       habitatType: habitatType ?? this.habitatType,
+      microhabitat: microhabitat ?? this.microhabitat,
       habitatCondition: habitatCondition ?? this.habitatCondition,
       habitatDescription: habitatDescription ?? this.habitatDescription,
       canopyCover: canopyCover ?? this.canopyCover,
@@ -3794,6 +3844,9 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
     }
     if (habitatType.present) {
       map['habitatType'] = Variable<String>(habitatType.value);
+    }
+    if (microhabitat.present) {
+      map['microhabitat'] = Variable<String>(microhabitat.value);
     }
     if (habitatCondition.present) {
       map['habitatCondition'] = Variable<String>(habitatCondition.value);
@@ -3815,6 +3868,7 @@ class SiteAttributeCompanion extends UpdateCompanion<SiteAttributeData> {
     return (StringBuffer('SiteAttributeCompanion(')
           ..write('siteID: $siteID, ')
           ..write('habitatType: $habitatType, ')
+          ..write('microhabitat: $microhabitat, ')
           ..write('habitatCondition: $habitatCondition, ')
           ..write('habitatDescription: $habitatDescription, ')
           ..write('canopyCover: $canopyCover, ')
@@ -4983,6 +5037,28 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _endDecimalLatitudeMeta =
+      const VerificationMeta('endDecimalLatitude');
+  late final GeneratedColumn<double> endDecimalLatitude =
+      GeneratedColumn<double>(
+        'endDecimalLatitude',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  static const VerificationMeta _endDecimalLongitudeMeta =
+      const VerificationMeta('endDecimalLongitude');
+  late final GeneratedColumn<double> endDecimalLongitude =
+      GeneratedColumn<double>(
+        'endDecimalLongitude',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
   static const VerificationMeta _verbatimLatitudeMeta = const VerificationMeta(
     'verbatimLatitude',
   );
@@ -5039,6 +5115,28 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _minimumDepthInMetersMeta =
+      const VerificationMeta('minimumDepthInMeters');
+  late final GeneratedColumn<double> minimumDepthInMeters =
+      GeneratedColumn<double>(
+        'minimumDepthInMeters',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  static const VerificationMeta _maximumDepthInMetersMeta =
+      const VerificationMeta('maximumDepthInMeters');
+  late final GeneratedColumn<double> maximumDepthInMeters =
+      GeneratedColumn<double>(
+        'maximumDepthInMeters',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
   static const VerificationMeta _datumMeta = const VerificationMeta('datum');
   late final GeneratedColumn<String> datum = GeneratedColumn<String>(
     'datum',
@@ -5093,11 +5191,15 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
     nameId,
     decimalLatitude,
     decimalLongitude,
+    endDecimalLatitude,
+    endDecimalLongitude,
     verbatimLatitude,
     verbatimLongitude,
     verbatimCoordinates,
     verbatimCoordinateSystem,
     elevationInMeter,
+    minimumDepthInMeters,
+    maximumDepthInMeters,
     datum,
     uncertaintyInMeters,
     gpsUnit,
@@ -5143,6 +5245,24 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
         ),
       );
     }
+    if (data.containsKey('endDecimalLatitude')) {
+      context.handle(
+        _endDecimalLatitudeMeta,
+        endDecimalLatitude.isAcceptableOrUnknown(
+          data['endDecimalLatitude']!,
+          _endDecimalLatitudeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('endDecimalLongitude')) {
+      context.handle(
+        _endDecimalLongitudeMeta,
+        endDecimalLongitude.isAcceptableOrUnknown(
+          data['endDecimalLongitude']!,
+          _endDecimalLongitudeMeta,
+        ),
+      );
+    }
     if (data.containsKey('verbatimLatitude')) {
       context.handle(
         _verbatimLatitudeMeta,
@@ -5185,6 +5305,24 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
         elevationInMeter.isAcceptableOrUnknown(
           data['elevationInMeter']!,
           _elevationInMeterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('minimumDepthInMeters')) {
+      context.handle(
+        _minimumDepthInMetersMeta,
+        minimumDepthInMeters.isAcceptableOrUnknown(
+          data['minimumDepthInMeters']!,
+          _minimumDepthInMetersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('maximumDepthInMeters')) {
+      context.handle(
+        _maximumDepthInMetersMeta,
+        maximumDepthInMeters.isAcceptableOrUnknown(
+          data['maximumDepthInMeters']!,
+          _maximumDepthInMetersMeta,
         ),
       );
     }
@@ -5246,6 +5384,14 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
         DriftSqlType.double,
         data['${effectivePrefix}decimalLongitude'],
       ),
+      endDecimalLatitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}endDecimalLatitude'],
+      ),
+      endDecimalLongitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}endDecimalLongitude'],
+      ),
       verbatimLatitude: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}verbatimLatitude'],
@@ -5265,6 +5411,14 @@ class Coordinate extends Table with TableInfo<Coordinate, CoordinateData> {
       elevationInMeter: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}elevationInMeter'],
+      ),
+      minimumDepthInMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}minimumDepthInMeters'],
+      ),
+      maximumDepthInMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}maximumDepthInMeters'],
       ),
       datum: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -5311,11 +5465,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
   /// users assigned id.
   final double? decimalLatitude;
   final double? decimalLongitude;
+  final double? endDecimalLatitude;
+  final double? endDecimalLongitude;
   final String? verbatimLatitude;
   final String? verbatimLongitude;
   final String? verbatimCoordinates;
   final String? verbatimCoordinateSystem;
   final double? elevationInMeter;
+  final double? minimumDepthInMeters;
+  final double? maximumDepthInMeters;
   final String? datum;
   final int? uncertaintyInMeters;
   final String? gpsUnit;
@@ -5326,11 +5484,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     this.nameId,
     this.decimalLatitude,
     this.decimalLongitude,
+    this.endDecimalLatitude,
+    this.endDecimalLongitude,
     this.verbatimLatitude,
     this.verbatimLongitude,
     this.verbatimCoordinates,
     this.verbatimCoordinateSystem,
     this.elevationInMeter,
+    this.minimumDepthInMeters,
+    this.maximumDepthInMeters,
     this.datum,
     this.uncertaintyInMeters,
     this.gpsUnit,
@@ -5352,6 +5514,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     if (!nullToAbsent || decimalLongitude != null) {
       map['decimalLongitude'] = Variable<double>(decimalLongitude);
     }
+    if (!nullToAbsent || endDecimalLatitude != null) {
+      map['endDecimalLatitude'] = Variable<double>(endDecimalLatitude);
+    }
+    if (!nullToAbsent || endDecimalLongitude != null) {
+      map['endDecimalLongitude'] = Variable<double>(endDecimalLongitude);
+    }
     if (!nullToAbsent || verbatimLatitude != null) {
       map['verbatimLatitude'] = Variable<String>(verbatimLatitude);
     }
@@ -5368,6 +5536,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     }
     if (!nullToAbsent || elevationInMeter != null) {
       map['elevationInMeter'] = Variable<double>(elevationInMeter);
+    }
+    if (!nullToAbsent || minimumDepthInMeters != null) {
+      map['minimumDepthInMeters'] = Variable<double>(minimumDepthInMeters);
+    }
+    if (!nullToAbsent || maximumDepthInMeters != null) {
+      map['maximumDepthInMeters'] = Variable<double>(maximumDepthInMeters);
     }
     if (!nullToAbsent || datum != null) {
       map['datum'] = Variable<String>(datum);
@@ -5399,6 +5573,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       decimalLongitude: decimalLongitude == null && nullToAbsent
           ? const Value.absent()
           : Value(decimalLongitude),
+      endDecimalLatitude: endDecimalLatitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDecimalLatitude),
+      endDecimalLongitude: endDecimalLongitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDecimalLongitude),
       verbatimLatitude: verbatimLatitude == null && nullToAbsent
           ? const Value.absent()
           : Value(verbatimLatitude),
@@ -5414,6 +5594,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       elevationInMeter: elevationInMeter == null && nullToAbsent
           ? const Value.absent()
           : Value(elevationInMeter),
+      minimumDepthInMeters: minimumDepthInMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minimumDepthInMeters),
+      maximumDepthInMeters: maximumDepthInMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maximumDepthInMeters),
       datum: datum == null && nullToAbsent
           ? const Value.absent()
           : Value(datum),
@@ -5442,6 +5628,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       nameId: serializer.fromJson<String?>(json['nameId']),
       decimalLatitude: serializer.fromJson<double?>(json['decimalLatitude']),
       decimalLongitude: serializer.fromJson<double?>(json['decimalLongitude']),
+      endDecimalLatitude: serializer.fromJson<double?>(
+        json['endDecimalLatitude'],
+      ),
+      endDecimalLongitude: serializer.fromJson<double?>(
+        json['endDecimalLongitude'],
+      ),
       verbatimLatitude: serializer.fromJson<String?>(json['verbatimLatitude']),
       verbatimLongitude: serializer.fromJson<String?>(
         json['verbatimLongitude'],
@@ -5453,6 +5645,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
         json['verbatimCoordinateSystem'],
       ),
       elevationInMeter: serializer.fromJson<double?>(json['elevationInMeter']),
+      minimumDepthInMeters: serializer.fromJson<double?>(
+        json['minimumDepthInMeters'],
+      ),
+      maximumDepthInMeters: serializer.fromJson<double?>(
+        json['maximumDepthInMeters'],
+      ),
       datum: serializer.fromJson<String?>(json['datum']),
       uncertaintyInMeters: serializer.fromJson<int?>(
         json['uncertaintyInMeters'],
@@ -5470,6 +5668,8 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       'nameId': serializer.toJson<String?>(nameId),
       'decimalLatitude': serializer.toJson<double?>(decimalLatitude),
       'decimalLongitude': serializer.toJson<double?>(decimalLongitude),
+      'endDecimalLatitude': serializer.toJson<double?>(endDecimalLatitude),
+      'endDecimalLongitude': serializer.toJson<double?>(endDecimalLongitude),
       'verbatimLatitude': serializer.toJson<String?>(verbatimLatitude),
       'verbatimLongitude': serializer.toJson<String?>(verbatimLongitude),
       'verbatimCoordinates': serializer.toJson<String?>(verbatimCoordinates),
@@ -5477,6 +5677,8 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
         verbatimCoordinateSystem,
       ),
       'elevationInMeter': serializer.toJson<double?>(elevationInMeter),
+      'minimumDepthInMeters': serializer.toJson<double?>(minimumDepthInMeters),
+      'maximumDepthInMeters': serializer.toJson<double?>(maximumDepthInMeters),
       'datum': serializer.toJson<String?>(datum),
       'uncertaintyInMeters': serializer.toJson<int?>(uncertaintyInMeters),
       'gpsUnit': serializer.toJson<String?>(gpsUnit),
@@ -5490,11 +5692,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     Value<String?> nameId = const Value.absent(),
     Value<double?> decimalLatitude = const Value.absent(),
     Value<double?> decimalLongitude = const Value.absent(),
+    Value<double?> endDecimalLatitude = const Value.absent(),
+    Value<double?> endDecimalLongitude = const Value.absent(),
     Value<String?> verbatimLatitude = const Value.absent(),
     Value<String?> verbatimLongitude = const Value.absent(),
     Value<String?> verbatimCoordinates = const Value.absent(),
     Value<String?> verbatimCoordinateSystem = const Value.absent(),
     Value<double?> elevationInMeter = const Value.absent(),
+    Value<double?> minimumDepthInMeters = const Value.absent(),
+    Value<double?> maximumDepthInMeters = const Value.absent(),
     Value<String?> datum = const Value.absent(),
     Value<int?> uncertaintyInMeters = const Value.absent(),
     Value<String?> gpsUnit = const Value.absent(),
@@ -5509,6 +5715,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     decimalLongitude: decimalLongitude.present
         ? decimalLongitude.value
         : this.decimalLongitude,
+    endDecimalLatitude: endDecimalLatitude.present
+        ? endDecimalLatitude.value
+        : this.endDecimalLatitude,
+    endDecimalLongitude: endDecimalLongitude.present
+        ? endDecimalLongitude.value
+        : this.endDecimalLongitude,
     verbatimLatitude: verbatimLatitude.present
         ? verbatimLatitude.value
         : this.verbatimLatitude,
@@ -5524,6 +5736,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     elevationInMeter: elevationInMeter.present
         ? elevationInMeter.value
         : this.elevationInMeter,
+    minimumDepthInMeters: minimumDepthInMeters.present
+        ? minimumDepthInMeters.value
+        : this.minimumDepthInMeters,
+    maximumDepthInMeters: maximumDepthInMeters.present
+        ? maximumDepthInMeters.value
+        : this.maximumDepthInMeters,
     datum: datum.present ? datum.value : this.datum,
     uncertaintyInMeters: uncertaintyInMeters.present
         ? uncertaintyInMeters.value
@@ -5542,6 +5760,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       decimalLongitude: data.decimalLongitude.present
           ? data.decimalLongitude.value
           : this.decimalLongitude,
+      endDecimalLatitude: data.endDecimalLatitude.present
+          ? data.endDecimalLatitude.value
+          : this.endDecimalLatitude,
+      endDecimalLongitude: data.endDecimalLongitude.present
+          ? data.endDecimalLongitude.value
+          : this.endDecimalLongitude,
       verbatimLatitude: data.verbatimLatitude.present
           ? data.verbatimLatitude.value
           : this.verbatimLatitude,
@@ -5557,6 +5781,12 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
       elevationInMeter: data.elevationInMeter.present
           ? data.elevationInMeter.value
           : this.elevationInMeter,
+      minimumDepthInMeters: data.minimumDepthInMeters.present
+          ? data.minimumDepthInMeters.value
+          : this.minimumDepthInMeters,
+      maximumDepthInMeters: data.maximumDepthInMeters.present
+          ? data.maximumDepthInMeters.value
+          : this.maximumDepthInMeters,
       datum: data.datum.present ? data.datum.value : this.datum,
       uncertaintyInMeters: data.uncertaintyInMeters.present
           ? data.uncertaintyInMeters.value
@@ -5574,11 +5804,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
           ..write('nameId: $nameId, ')
           ..write('decimalLatitude: $decimalLatitude, ')
           ..write('decimalLongitude: $decimalLongitude, ')
+          ..write('endDecimalLatitude: $endDecimalLatitude, ')
+          ..write('endDecimalLongitude: $endDecimalLongitude, ')
           ..write('verbatimLatitude: $verbatimLatitude, ')
           ..write('verbatimLongitude: $verbatimLongitude, ')
           ..write('verbatimCoordinates: $verbatimCoordinates, ')
           ..write('verbatimCoordinateSystem: $verbatimCoordinateSystem, ')
           ..write('elevationInMeter: $elevationInMeter, ')
+          ..write('minimumDepthInMeters: $minimumDepthInMeters, ')
+          ..write('maximumDepthInMeters: $maximumDepthInMeters, ')
           ..write('datum: $datum, ')
           ..write('uncertaintyInMeters: $uncertaintyInMeters, ')
           ..write('gpsUnit: $gpsUnit, ')
@@ -5594,11 +5828,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
     nameId,
     decimalLatitude,
     decimalLongitude,
+    endDecimalLatitude,
+    endDecimalLongitude,
     verbatimLatitude,
     verbatimLongitude,
     verbatimCoordinates,
     verbatimCoordinateSystem,
     elevationInMeter,
+    minimumDepthInMeters,
+    maximumDepthInMeters,
     datum,
     uncertaintyInMeters,
     gpsUnit,
@@ -5613,11 +5851,15 @@ class CoordinateData extends DataClass implements Insertable<CoordinateData> {
           other.nameId == this.nameId &&
           other.decimalLatitude == this.decimalLatitude &&
           other.decimalLongitude == this.decimalLongitude &&
+          other.endDecimalLatitude == this.endDecimalLatitude &&
+          other.endDecimalLongitude == this.endDecimalLongitude &&
           other.verbatimLatitude == this.verbatimLatitude &&
           other.verbatimLongitude == this.verbatimLongitude &&
           other.verbatimCoordinates == this.verbatimCoordinates &&
           other.verbatimCoordinateSystem == this.verbatimCoordinateSystem &&
           other.elevationInMeter == this.elevationInMeter &&
+          other.minimumDepthInMeters == this.minimumDepthInMeters &&
+          other.maximumDepthInMeters == this.maximumDepthInMeters &&
           other.datum == this.datum &&
           other.uncertaintyInMeters == this.uncertaintyInMeters &&
           other.gpsUnit == this.gpsUnit &&
@@ -5630,11 +5872,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
   final Value<String?> nameId;
   final Value<double?> decimalLatitude;
   final Value<double?> decimalLongitude;
+  final Value<double?> endDecimalLatitude;
+  final Value<double?> endDecimalLongitude;
   final Value<String?> verbatimLatitude;
   final Value<String?> verbatimLongitude;
   final Value<String?> verbatimCoordinates;
   final Value<String?> verbatimCoordinateSystem;
   final Value<double?> elevationInMeter;
+  final Value<double?> minimumDepthInMeters;
+  final Value<double?> maximumDepthInMeters;
   final Value<String?> datum;
   final Value<int?> uncertaintyInMeters;
   final Value<String?> gpsUnit;
@@ -5645,11 +5891,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     this.nameId = const Value.absent(),
     this.decimalLatitude = const Value.absent(),
     this.decimalLongitude = const Value.absent(),
+    this.endDecimalLatitude = const Value.absent(),
+    this.endDecimalLongitude = const Value.absent(),
     this.verbatimLatitude = const Value.absent(),
     this.verbatimLongitude = const Value.absent(),
     this.verbatimCoordinates = const Value.absent(),
     this.verbatimCoordinateSystem = const Value.absent(),
     this.elevationInMeter = const Value.absent(),
+    this.minimumDepthInMeters = const Value.absent(),
+    this.maximumDepthInMeters = const Value.absent(),
     this.datum = const Value.absent(),
     this.uncertaintyInMeters = const Value.absent(),
     this.gpsUnit = const Value.absent(),
@@ -5661,11 +5911,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     this.nameId = const Value.absent(),
     this.decimalLatitude = const Value.absent(),
     this.decimalLongitude = const Value.absent(),
+    this.endDecimalLatitude = const Value.absent(),
+    this.endDecimalLongitude = const Value.absent(),
     this.verbatimLatitude = const Value.absent(),
     this.verbatimLongitude = const Value.absent(),
     this.verbatimCoordinates = const Value.absent(),
     this.verbatimCoordinateSystem = const Value.absent(),
     this.elevationInMeter = const Value.absent(),
+    this.minimumDepthInMeters = const Value.absent(),
+    this.maximumDepthInMeters = const Value.absent(),
     this.datum = const Value.absent(),
     this.uncertaintyInMeters = const Value.absent(),
     this.gpsUnit = const Value.absent(),
@@ -5677,11 +5931,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     Expression<String>? nameId,
     Expression<double>? decimalLatitude,
     Expression<double>? decimalLongitude,
+    Expression<double>? endDecimalLatitude,
+    Expression<double>? endDecimalLongitude,
     Expression<String>? verbatimLatitude,
     Expression<String>? verbatimLongitude,
     Expression<String>? verbatimCoordinates,
     Expression<String>? verbatimCoordinateSystem,
     Expression<double>? elevationInMeter,
+    Expression<double>? minimumDepthInMeters,
+    Expression<double>? maximumDepthInMeters,
     Expression<String>? datum,
     Expression<int>? uncertaintyInMeters,
     Expression<String>? gpsUnit,
@@ -5693,6 +5951,9 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
       if (nameId != null) 'nameId': nameId,
       if (decimalLatitude != null) 'decimalLatitude': decimalLatitude,
       if (decimalLongitude != null) 'decimalLongitude': decimalLongitude,
+      if (endDecimalLatitude != null) 'endDecimalLatitude': endDecimalLatitude,
+      if (endDecimalLongitude != null)
+        'endDecimalLongitude': endDecimalLongitude,
       if (verbatimLatitude != null) 'verbatimLatitude': verbatimLatitude,
       if (verbatimLongitude != null) 'verbatimLongitude': verbatimLongitude,
       if (verbatimCoordinates != null)
@@ -5700,6 +5961,10 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
       if (verbatimCoordinateSystem != null)
         'verbatimCoordinateSystem': verbatimCoordinateSystem,
       if (elevationInMeter != null) 'elevationInMeter': elevationInMeter,
+      if (minimumDepthInMeters != null)
+        'minimumDepthInMeters': minimumDepthInMeters,
+      if (maximumDepthInMeters != null)
+        'maximumDepthInMeters': maximumDepthInMeters,
       if (datum != null) 'datum': datum,
       if (uncertaintyInMeters != null)
         'uncertaintyInMeters': uncertaintyInMeters,
@@ -5714,11 +5979,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     Value<String?>? nameId,
     Value<double?>? decimalLatitude,
     Value<double?>? decimalLongitude,
+    Value<double?>? endDecimalLatitude,
+    Value<double?>? endDecimalLongitude,
     Value<String?>? verbatimLatitude,
     Value<String?>? verbatimLongitude,
     Value<String?>? verbatimCoordinates,
     Value<String?>? verbatimCoordinateSystem,
     Value<double?>? elevationInMeter,
+    Value<double?>? minimumDepthInMeters,
+    Value<double?>? maximumDepthInMeters,
     Value<String?>? datum,
     Value<int?>? uncertaintyInMeters,
     Value<String?>? gpsUnit,
@@ -5730,12 +5999,16 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
       nameId: nameId ?? this.nameId,
       decimalLatitude: decimalLatitude ?? this.decimalLatitude,
       decimalLongitude: decimalLongitude ?? this.decimalLongitude,
+      endDecimalLatitude: endDecimalLatitude ?? this.endDecimalLatitude,
+      endDecimalLongitude: endDecimalLongitude ?? this.endDecimalLongitude,
       verbatimLatitude: verbatimLatitude ?? this.verbatimLatitude,
       verbatimLongitude: verbatimLongitude ?? this.verbatimLongitude,
       verbatimCoordinates: verbatimCoordinates ?? this.verbatimCoordinates,
       verbatimCoordinateSystem:
           verbatimCoordinateSystem ?? this.verbatimCoordinateSystem,
       elevationInMeter: elevationInMeter ?? this.elevationInMeter,
+      minimumDepthInMeters: minimumDepthInMeters ?? this.minimumDepthInMeters,
+      maximumDepthInMeters: maximumDepthInMeters ?? this.maximumDepthInMeters,
       datum: datum ?? this.datum,
       uncertaintyInMeters: uncertaintyInMeters ?? this.uncertaintyInMeters,
       gpsUnit: gpsUnit ?? this.gpsUnit,
@@ -5759,6 +6032,12 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     if (decimalLongitude.present) {
       map['decimalLongitude'] = Variable<double>(decimalLongitude.value);
     }
+    if (endDecimalLatitude.present) {
+      map['endDecimalLatitude'] = Variable<double>(endDecimalLatitude.value);
+    }
+    if (endDecimalLongitude.present) {
+      map['endDecimalLongitude'] = Variable<double>(endDecimalLongitude.value);
+    }
     if (verbatimLatitude.present) {
       map['verbatimLatitude'] = Variable<String>(verbatimLatitude.value);
     }
@@ -5775,6 +6054,16 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
     }
     if (elevationInMeter.present) {
       map['elevationInMeter'] = Variable<double>(elevationInMeter.value);
+    }
+    if (minimumDepthInMeters.present) {
+      map['minimumDepthInMeters'] = Variable<double>(
+        minimumDepthInMeters.value,
+      );
+    }
+    if (maximumDepthInMeters.present) {
+      map['maximumDepthInMeters'] = Variable<double>(
+        maximumDepthInMeters.value,
+      );
     }
     if (datum.present) {
       map['datum'] = Variable<String>(datum.value);
@@ -5801,11 +6090,15 @@ class CoordinateCompanion extends UpdateCompanion<CoordinateData> {
           ..write('nameId: $nameId, ')
           ..write('decimalLatitude: $decimalLatitude, ')
           ..write('decimalLongitude: $decimalLongitude, ')
+          ..write('endDecimalLatitude: $endDecimalLatitude, ')
+          ..write('endDecimalLongitude: $endDecimalLongitude, ')
           ..write('verbatimLatitude: $verbatimLatitude, ')
           ..write('verbatimLongitude: $verbatimLongitude, ')
           ..write('verbatimCoordinates: $verbatimCoordinates, ')
           ..write('verbatimCoordinateSystem: $verbatimCoordinateSystem, ')
           ..write('elevationInMeter: $elevationInMeter, ')
+          ..write('minimumDepthInMeters: $minimumDepthInMeters, ')
+          ..write('maximumDepthInMeters: $maximumDepthInMeters, ')
           ..write('datum: $datum, ')
           ..write('uncertaintyInMeters: $uncertaintyInMeters, ')
           ..write('gpsUnit: $gpsUnit, ')
@@ -27732,11 +28025,11 @@ abstract class _$Database extends GeneratedDatabase {
     'CREATE UNIQUE INDEX IF NOT EXISTS custom_field_template_target_idx ON customFieldDefinition (sourceTemplateUuid, scope, ifnull(projectUuid, \'\')) WHERE sourceTemplateUuid IS NOT NULL',
   );
   late final Trigger customFieldValueValidateInsert = Trigger(
-    'CREATE TRIGGER custom_field_value_validate_insert BEFORE INSERT ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
+    'CREATE TRIGGER custom_field_value_validate_insert BEFORE INSERT ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
     'custom_field_value_validate_insert',
   );
   late final Trigger customFieldValueValidateUpdate = Trigger(
-    'CREATE TRIGGER custom_field_value_validate_update BEFORE UPDATE ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
+    'CREATE TRIGGER custom_field_value_validate_update BEFORE UPDATE ON customFieldValue WHEN NEW.isLegacy = 0 BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND d.uiSection = CASE WHEN NEW.eventId IS NOT NULL THEN \'environmentalData\' WHEN NEW.siteId IS NOT NULL THEN \'siteAttribute\' WHEN NEW.specimenUuid IS NOT NULL THEN \'specimenAttribute\' WHEN NEW.specimenPartId IS NOT NULL THEN \'specimenPart\' WHEN NEW.symbiontId IS NOT NULL THEN \'symbiont\' END AND(d.scope = \'global\' OR d.projectUuid = NEW.projectUuid)) THEN RAISE (ABORT, \'Custom field definition does not match its value owner\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM customFieldDefinition AS d WHERE d.id = NEW.fieldDefinitionId AND((NEW.eventId IS NOT NULL AND EXISTS (SELECT 1 FROM collEvent AS e WHERE e.id = NEW.eventId AND e.projectUuid = NEW.projectUuid))OR(NEW.siteId IS NOT NULL AND EXISTS (SELECT 1 FROM site AS s WHERE s.id = NEW.siteId AND s.projectUuid = NEW.projectUuid))OR(NEW.specimenUuid IS NOT NULL AND EXISTS (SELECT 1 FROM specimen AS s WHERE s.uuid = NEW.specimenUuid AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.specimenPartId IS NOT NULL AND EXISTS (SELECT 1 FROM specimenPart AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.specimenPartId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END)))OR(NEW.symbiontId IS NOT NULL AND EXISTS (SELECT 1 FROM symbiont AS p JOIN specimen AS s ON s.uuid = p.specimenUuid WHERE p.id = NEW.symbiontId AND s.projectUuid = NEW.projectUuid AND(d.catalogFormat IS NULL OR d.catalogFormat = CASE lower(s.taxonGroup) WHEN \'birds\' THEN \'ornithology\' WHEN \'herpetofauna\' THEN \'herpetology\' WHEN \'invertebrates\' THEN \'invertebrateZoology\' WHEN \'arthropods\' THEN \'invertebrateZoology\' WHEN \'fishes\' THEN \'ichthyology\' WHEN \'aquatic invertebrates\' THEN \'aquaticInvertebrates\' WHEN \'fossils\' THEN \'paleontology\' ELSE \'mammalogy\' END))))) THEN RAISE (ABORT, \'Custom field value project or catalog does not match its owner\') END;END',
     'custom_field_value_validate_update',
   );
   late final Index specimenProjectSpeciesIdx = Index(
@@ -29954,6 +30247,7 @@ typedef $SiteAttributeCreateCompanionBuilder =
     SiteAttributeCompanion Function({
       Value<int?> siteID,
       Value<String?> habitatType,
+      Value<String?> microhabitat,
       Value<String?> habitatCondition,
       Value<String?> habitatDescription,
       Value<String?> canopyCover,
@@ -29963,6 +30257,7 @@ typedef $SiteAttributeUpdateCompanionBuilder =
     SiteAttributeCompanion Function({
       Value<int?> siteID,
       Value<String?> habitatType,
+      Value<String?> microhabitat,
       Value<String?> habitatCondition,
       Value<String?> habitatDescription,
       Value<String?> canopyCover,
@@ -29984,6 +30279,11 @@ class $SiteAttributeFilterComposer extends Composer<_$Database, SiteAttribute> {
 
   ColumnFilters<String> get habitatType => $composableBuilder(
     column: $table.habitatType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get microhabitat => $composableBuilder(
+    column: $table.microhabitat,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -30022,6 +30322,11 @@ class $SiteAttributeOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get microhabitat => $composableBuilder(
+    column: $table.microhabitat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get habitatCondition => $composableBuilder(
     column: $table.habitatCondition,
     builder: (column) => ColumnOrderings(column),
@@ -30052,6 +30357,11 @@ class $SiteAttributeAnnotationComposer
 
   GeneratedColumn<String> get habitatType => $composableBuilder(
     column: $table.habitatType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get microhabitat => $composableBuilder(
+    column: $table.microhabitat,
     builder: (column) => column,
   );
 
@@ -30104,6 +30414,7 @@ class $SiteAttributeTableManager
               ({
                 Value<int?> siteID = const Value.absent(),
                 Value<String?> habitatType = const Value.absent(),
+                Value<String?> microhabitat = const Value.absent(),
                 Value<String?> habitatCondition = const Value.absent(),
                 Value<String?> habitatDescription = const Value.absent(),
                 Value<String?> canopyCover = const Value.absent(),
@@ -30111,6 +30422,7 @@ class $SiteAttributeTableManager
               }) => SiteAttributeCompanion(
                 siteID: siteID,
                 habitatType: habitatType,
+                microhabitat: microhabitat,
                 habitatCondition: habitatCondition,
                 habitatDescription: habitatDescription,
                 canopyCover: canopyCover,
@@ -30120,6 +30432,7 @@ class $SiteAttributeTableManager
               ({
                 Value<int?> siteID = const Value.absent(),
                 Value<String?> habitatType = const Value.absent(),
+                Value<String?> microhabitat = const Value.absent(),
                 Value<String?> habitatCondition = const Value.absent(),
                 Value<String?> habitatDescription = const Value.absent(),
                 Value<String?> canopyCover = const Value.absent(),
@@ -30127,6 +30440,7 @@ class $SiteAttributeTableManager
               }) => SiteAttributeCompanion.insert(
                 siteID: siteID,
                 habitatType: habitatType,
+                microhabitat: microhabitat,
                 habitatCondition: habitatCondition,
                 habitatDescription: habitatDescription,
                 canopyCover: canopyCover,
@@ -30629,11 +30943,15 @@ typedef $CoordinateCreateCompanionBuilder =
       Value<String?> nameId,
       Value<double?> decimalLatitude,
       Value<double?> decimalLongitude,
+      Value<double?> endDecimalLatitude,
+      Value<double?> endDecimalLongitude,
       Value<String?> verbatimLatitude,
       Value<String?> verbatimLongitude,
       Value<String?> verbatimCoordinates,
       Value<String?> verbatimCoordinateSystem,
       Value<double?> elevationInMeter,
+      Value<double?> minimumDepthInMeters,
+      Value<double?> maximumDepthInMeters,
       Value<String?> datum,
       Value<int?> uncertaintyInMeters,
       Value<String?> gpsUnit,
@@ -30646,11 +30964,15 @@ typedef $CoordinateUpdateCompanionBuilder =
       Value<String?> nameId,
       Value<double?> decimalLatitude,
       Value<double?> decimalLongitude,
+      Value<double?> endDecimalLatitude,
+      Value<double?> endDecimalLongitude,
       Value<String?> verbatimLatitude,
       Value<String?> verbatimLongitude,
       Value<String?> verbatimCoordinates,
       Value<String?> verbatimCoordinateSystem,
       Value<double?> elevationInMeter,
+      Value<double?> minimumDepthInMeters,
+      Value<double?> maximumDepthInMeters,
       Value<String?> datum,
       Value<int?> uncertaintyInMeters,
       Value<String?> gpsUnit,
@@ -30686,6 +31008,16 @@ class $CoordinateFilterComposer extends Composer<_$Database, Coordinate> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get endDecimalLatitude => $composableBuilder(
+    column: $table.endDecimalLatitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get endDecimalLongitude => $composableBuilder(
+    column: $table.endDecimalLongitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get verbatimLatitude => $composableBuilder(
     column: $table.verbatimLatitude,
     builder: (column) => ColumnFilters(column),
@@ -30708,6 +31040,16 @@ class $CoordinateFilterComposer extends Composer<_$Database, Coordinate> {
 
   ColumnFilters<double> get elevationInMeter => $composableBuilder(
     column: $table.elevationInMeter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get minimumDepthInMeters => $composableBuilder(
+    column: $table.minimumDepthInMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get maximumDepthInMeters => $composableBuilder(
+    column: $table.maximumDepthInMeters,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -30765,6 +31107,16 @@ class $CoordinateOrderingComposer extends Composer<_$Database, Coordinate> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get endDecimalLatitude => $composableBuilder(
+    column: $table.endDecimalLatitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get endDecimalLongitude => $composableBuilder(
+    column: $table.endDecimalLongitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get verbatimLatitude => $composableBuilder(
     column: $table.verbatimLatitude,
     builder: (column) => ColumnOrderings(column),
@@ -30787,6 +31139,16 @@ class $CoordinateOrderingComposer extends Composer<_$Database, Coordinate> {
 
   ColumnOrderings<double> get elevationInMeter => $composableBuilder(
     column: $table.elevationInMeter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get minimumDepthInMeters => $composableBuilder(
+    column: $table.minimumDepthInMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get maximumDepthInMeters => $composableBuilder(
+    column: $table.maximumDepthInMeters,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -30840,6 +31202,16 @@ class $CoordinateAnnotationComposer extends Composer<_$Database, Coordinate> {
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get endDecimalLatitude => $composableBuilder(
+    column: $table.endDecimalLatitude,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get endDecimalLongitude => $composableBuilder(
+    column: $table.endDecimalLongitude,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get verbatimLatitude => $composableBuilder(
     column: $table.verbatimLatitude,
     builder: (column) => column,
@@ -30862,6 +31234,16 @@ class $CoordinateAnnotationComposer extends Composer<_$Database, Coordinate> {
 
   GeneratedColumn<double> get elevationInMeter => $composableBuilder(
     column: $table.elevationInMeter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get minimumDepthInMeters => $composableBuilder(
+    column: $table.minimumDepthInMeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get maximumDepthInMeters => $composableBuilder(
+    column: $table.maximumDepthInMeters,
     builder: (column) => column,
   );
 
@@ -30918,11 +31300,15 @@ class $CoordinateTableManager
                 Value<String?> nameId = const Value.absent(),
                 Value<double?> decimalLatitude = const Value.absent(),
                 Value<double?> decimalLongitude = const Value.absent(),
+                Value<double?> endDecimalLatitude = const Value.absent(),
+                Value<double?> endDecimalLongitude = const Value.absent(),
                 Value<String?> verbatimLatitude = const Value.absent(),
                 Value<String?> verbatimLongitude = const Value.absent(),
                 Value<String?> verbatimCoordinates = const Value.absent(),
                 Value<String?> verbatimCoordinateSystem = const Value.absent(),
                 Value<double?> elevationInMeter = const Value.absent(),
+                Value<double?> minimumDepthInMeters = const Value.absent(),
+                Value<double?> maximumDepthInMeters = const Value.absent(),
                 Value<String?> datum = const Value.absent(),
                 Value<int?> uncertaintyInMeters = const Value.absent(),
                 Value<String?> gpsUnit = const Value.absent(),
@@ -30933,11 +31319,15 @@ class $CoordinateTableManager
                 nameId: nameId,
                 decimalLatitude: decimalLatitude,
                 decimalLongitude: decimalLongitude,
+                endDecimalLatitude: endDecimalLatitude,
+                endDecimalLongitude: endDecimalLongitude,
                 verbatimLatitude: verbatimLatitude,
                 verbatimLongitude: verbatimLongitude,
                 verbatimCoordinates: verbatimCoordinates,
                 verbatimCoordinateSystem: verbatimCoordinateSystem,
                 elevationInMeter: elevationInMeter,
+                minimumDepthInMeters: minimumDepthInMeters,
+                maximumDepthInMeters: maximumDepthInMeters,
                 datum: datum,
                 uncertaintyInMeters: uncertaintyInMeters,
                 gpsUnit: gpsUnit,
@@ -30950,11 +31340,15 @@ class $CoordinateTableManager
                 Value<String?> nameId = const Value.absent(),
                 Value<double?> decimalLatitude = const Value.absent(),
                 Value<double?> decimalLongitude = const Value.absent(),
+                Value<double?> endDecimalLatitude = const Value.absent(),
+                Value<double?> endDecimalLongitude = const Value.absent(),
                 Value<String?> verbatimLatitude = const Value.absent(),
                 Value<String?> verbatimLongitude = const Value.absent(),
                 Value<String?> verbatimCoordinates = const Value.absent(),
                 Value<String?> verbatimCoordinateSystem = const Value.absent(),
                 Value<double?> elevationInMeter = const Value.absent(),
+                Value<double?> minimumDepthInMeters = const Value.absent(),
+                Value<double?> maximumDepthInMeters = const Value.absent(),
                 Value<String?> datum = const Value.absent(),
                 Value<int?> uncertaintyInMeters = const Value.absent(),
                 Value<String?> gpsUnit = const Value.absent(),
@@ -30965,11 +31359,15 @@ class $CoordinateTableManager
                 nameId: nameId,
                 decimalLatitude: decimalLatitude,
                 decimalLongitude: decimalLongitude,
+                endDecimalLatitude: endDecimalLatitude,
+                endDecimalLongitude: endDecimalLongitude,
                 verbatimLatitude: verbatimLatitude,
                 verbatimLongitude: verbatimLongitude,
                 verbatimCoordinates: verbatimCoordinates,
                 verbatimCoordinateSystem: verbatimCoordinateSystem,
                 elevationInMeter: elevationInMeter,
+                minimumDepthInMeters: minimumDepthInMeters,
+                maximumDepthInMeters: maximumDepthInMeters,
                 datum: datum,
                 uncertaintyInMeters: uncertaintyInMeters,
                 gpsUnit: gpsUnit,

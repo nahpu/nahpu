@@ -320,6 +320,9 @@ class RecordExchangeCustomFields extends AppServices {
       'invertebrates' ||
       'arthropoda' ||
       'arthropods' => 'invertebrateZoology',
+      'aquatic invertebrates' => 'aquaticInvertebrates',
+      'fishes' => 'ichthyology',
+      'fossils' => 'paleontology',
       _ => 'mammalogy',
     };
   }

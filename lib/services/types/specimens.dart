@@ -6,6 +6,7 @@ enum CatalogFmt {
   ornithology,
   herpetology,
   invertebrateZoology,
+  aquaticInvertebrates,
   ichthyology,
   paleontology,
 }
@@ -208,6 +209,10 @@ CatalogFmt? catalogFmtFromStoredName(String? name) => switch (name) {
   'ornithology' || 'birds' => CatalogFmt.ornithology,
   'herpetology' || 'herpetofauna' => CatalogFmt.herpetology,
   'invertebrateZoology' || 'arthropods' => CatalogFmt.invertebrateZoology,
+  // 'marineInvertebrates' was the name on the unreleased invertebrate-dev
+  // branch before the format covered freshwater too.
+  'aquaticInvertebrates' ||
+  'marineInvertebrates' => CatalogFmt.aquaticInvertebrates,
   'ichthyology' => CatalogFmt.ichthyology,
   'paleontology' || 'fossils' => CatalogFmt.paleontology,
   _ => null,
@@ -303,6 +308,7 @@ const List<String> taxonGroupList = [
   'Mammals',
   'Herpetofauna',
   'Invertebrates',
+  'Aquatic invertebrates',
   'Fishes',
   'Fossils',
 ];
@@ -322,6 +328,8 @@ CatalogFmt matchTaxonGroupToCatFmt(String? taxonGroup) {
     case 'Invertebrates':
     case 'Arthropods':
       return CatalogFmt.invertebrateZoology;
+    case 'Aquatic invertebrates':
+      return CatalogFmt.aquaticInvertebrates;
     case 'Fishes':
       return CatalogFmt.ichthyology;
     case 'Fossils':
@@ -340,6 +348,7 @@ SpecimenRecordType matchCatalogFmtToRecordType(CatalogFmt catalogFmt) {
     case CatalogFmt.herpetology:
       return SpecimenRecordType.herpetofauna;
     case CatalogFmt.invertebrateZoology:
+    case CatalogFmt.aquaticInvertebrates:
       return SpecimenRecordType.invertebrates;
     case CatalogFmt.ichthyology:
       return SpecimenRecordType.fishes;
@@ -366,7 +375,10 @@ Set<String> taxonGroupsForRecordType(SpecimenRecordType recordType) =>
       SpecimenRecordType.birds => const {'Birds'},
       SpecimenRecordType.mammals => mammalTaxonGroups,
       SpecimenRecordType.herpetofauna => const {'Herpetofauna'},
-      SpecimenRecordType.invertebrates => const {'Invertebrates'},
+      SpecimenRecordType.invertebrates => const {
+        'Invertebrates',
+        'Aquatic invertebrates',
+      },
       SpecimenRecordType.fishes => const {'Fishes'},
       SpecimenRecordType.fossils => const {'Fossils'},
       SpecimenRecordType.allTaxa => const {},
@@ -380,6 +392,7 @@ SpecimenRecordType matchTaxonGroupToRecordType(String taxonGroup) {
       return SpecimenRecordType.herpetofauna;
     case 'Invertebrates':
     case 'Arthropods':
+    case 'Aquatic invertebrates':
       return SpecimenRecordType.invertebrates;
     case 'Fishes':
       return SpecimenRecordType.fishes;
@@ -407,6 +420,8 @@ String matchCatFmtToTaxonGroup(CatalogFmt catalogFmt) {
       return 'Herpetofauna';
     case CatalogFmt.invertebrateZoology:
       return 'Invertebrates';
+    case CatalogFmt.aquaticInvertebrates:
+      return 'Aquatic invertebrates';
     case CatalogFmt.ichthyology:
       return 'Fishes';
     case CatalogFmt.paleontology:
@@ -429,6 +444,8 @@ String catalogFmtDisplayName(CatalogFmt catalogFmt) {
       return 'Herpetology';
     case CatalogFmt.invertebrateZoology:
       return 'Invertebrate zoology';
+    case CatalogFmt.aquaticInvertebrates:
+      return 'Aquatic invertebrates';
     case CatalogFmt.ichthyology:
       return 'Ichthyology';
     case CatalogFmt.paleontology:
@@ -445,6 +462,7 @@ bool isCatalogFmtBeta(CatalogFmt catalogFmt) {
       return false;
     case CatalogFmt.herpetology:
     case CatalogFmt.invertebrateZoology:
+    case CatalogFmt.aquaticInvertebrates:
     case CatalogFmt.ichthyology:
     case CatalogFmt.paleontology:
       return true;
@@ -461,7 +479,9 @@ String matchCatFmtToGlyphPath(CatalogFmt catalogFmt, {bool isFilled = false}) {
     CatalogFmt.mammalogy => 'mammalogy',
     CatalogFmt.ornithology => 'ornithology',
     CatalogFmt.herpetology => 'herpetology',
-    CatalogFmt.invertebrateZoology => 'invertebrate_zoology',
+    // No aquatic glyph yet; it shares the invertebrate zoology glyph.
+    CatalogFmt.invertebrateZoology ||
+    CatalogFmt.aquaticInvertebrates => 'invertebrate_zoology',
     CatalogFmt.ichthyology => 'ichthyology',
     CatalogFmt.paleontology => 'paleontology',
   };
@@ -496,6 +516,7 @@ String matchCatalogFmtToIconPath(CatalogFmt fmt) {
     case CatalogFmt.herpetology:
       return 'assets/icons/frog.svg';
     case CatalogFmt.invertebrateZoology:
+    case CatalogFmt.aquaticInvertebrates:
       return 'assets/icons/beetle.svg';
     case CatalogFmt.ichthyology:
       return 'assets/icons/fish.svg';

@@ -11682,7 +11682,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteChangeFormatBody =>
-      'Changing the format clears the entered coordinate values. Name, elevation, datum, uncertainty, GPS unit, and notes are kept.';
+      'Changing the format clears the entered coordinate values, including an end position. Name, elevation, depth, datum, uncertainty, GPS unit, and notes are kept.';
 
   @override
   String get siteClearAndSwitch => 'Clear and switch';
@@ -13409,4 +13409,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get specimenPreparationLoadError =>
       'Could not load the preparation history.';
+
+  @override
+  String get labelCatalogFormatAquaticInvertebrates => 'Aquatic invertebrates';
+
+  @override
+  String get catalogFormatAquaticInvertebratesDescription =>
+      'For marine and freshwater invertebrates. Adds depth fields to coordinates.';
+
+  @override
+  String get siteMacrohabitat => 'Macrohabitat';
+
+  @override
+  String get siteMacrohabitatHint => 'E.g., sandy bottom with rocks';
+
+  @override
+  String get siteMicrohabitat => 'Microhabitat';
+
+  @override
+  String get siteMicrohabitatHint => 'E.g., in sand, under a rock';
+
+  @override
+  String get siteEndOfSample => 'End of sample';
+
+  @override
+  String get siteEndOfSampleHint =>
+      'Optional, for a dredge or transect. Leave blank for a single point.';
+
+  @override
+  String get siteEndUtmCoordinate => 'End UTM coordinate';
+
+  @override
+  String get siteEndLatitude => 'End latitude';
+
+  @override
+  String get siteEndLatitudeHint => 'Add an end latitude';
+
+  @override
+  String get siteEndLongitude => 'End longitude';
+
+  @override
+  String get siteEndLongitudeHint => 'Add an end longitude';
+
+  @override
+  String get siteMinimumDepth => 'Minimum depth (m)';
+
+  @override
+  String get siteMinimumDepthHint => 'Add a minimum depth';
+
+  @override
+  String get siteMaximumDepth => 'Maximum depth (m)';
+
+  @override
+  String get siteMaximumDepthHint => 'Add a maximum depth';
+
+  @override
+  String get siteIncompleteEndPosition =>
+      'Enter both the end latitude and the end longitude, or leave both blank.';
+
+  @override
+  String get siteDepthRangeInvalid =>
+      'The minimum depth must not be greater than the maximum depth.';
+
+  @override
+  String get siteDepth => 'Depth';
+
+  @override
+  String siteDepthRange(String minimum, String maximum) {
+    return '$minimum–$maximum m';
+  }
+
+  @override
+  String siteDepthMinimum(String value) {
+    return '$value m minimum';
+  }
+
+  @override
+  String siteDepthMaximum(String value) {
+    return '$value m maximum';
+  }
+
+  @override
+  String siteCoordinateEndName(String name) {
+    return '$name (end)';
+  }
 }

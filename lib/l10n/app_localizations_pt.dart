@@ -11812,7 +11812,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get siteChangeFormatBody =>
-      'Alterar o formato apaga os valores de coordenadas inseridos. Nome, elevação, datum, incerteza, unidade GPS e notas são mantidos.';
+      'Alterar o formato apaga os valores de coordenadas inseridos, incluindo a posição final. Nome, elevação, profundidade, datum, incerteza, unidade GPS e notas são mantidos.';
 
   @override
   String get siteClearAndSwitch => 'Limpar e trocar';
@@ -13562,4 +13562,89 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get specimenPreparationLoadError =>
       'Não foi possível carregar o histórico de preparação.';
+
+  @override
+  String get labelCatalogFormatAquaticInvertebrates =>
+      'Invertebrados aquáticos';
+
+  @override
+  String get catalogFormatAquaticInvertebratesDescription =>
+      'Para invertebrados marinhos e de água doce. Adiciona campos de profundidade às coordenadas.';
+
+  @override
+  String get siteMacrohabitat => 'Macro-habitat';
+
+  @override
+  String get siteMacrohabitatHint => 'Ex.: fundo arenoso com rochas';
+
+  @override
+  String get siteMicrohabitat => 'Micro-habitat';
+
+  @override
+  String get siteMicrohabitatHint => 'Ex.: na areia, sob uma rocha';
+
+  @override
+  String get siteEndOfSample => 'Fim da amostra';
+
+  @override
+  String get siteEndOfSampleHint =>
+      'Opcional, para uma draga ou um transecto. Deixe em branco para um único ponto.';
+
+  @override
+  String get siteEndUtmCoordinate => 'Coordenada UTM final';
+
+  @override
+  String get siteEndLatitude => 'Latitude final';
+
+  @override
+  String get siteEndLatitudeHint => 'Adicione uma latitude final';
+
+  @override
+  String get siteEndLongitude => 'Longitude final';
+
+  @override
+  String get siteEndLongitudeHint => 'Adicione uma longitude final';
+
+  @override
+  String get siteMinimumDepth => 'Profundidade mínima (m)';
+
+  @override
+  String get siteMinimumDepthHint => 'Adicione uma profundidade mínima';
+
+  @override
+  String get siteMaximumDepth => 'Profundidade máxima (m)';
+
+  @override
+  String get siteMaximumDepthHint => 'Adicione uma profundidade máxima';
+
+  @override
+  String get siteIncompleteEndPosition =>
+      'Informe a latitude e a longitude finais ou deixe ambas em branco.';
+
+  @override
+  String get siteDepthRangeInvalid =>
+      'A profundidade mínima não deve ser maior que a profundidade máxima.';
+
+  @override
+  String get siteDepth => 'Profundidade';
+
+  @override
+  String siteDepthRange(String minimum, String maximum) {
+    return '$minimum–$maximum m';
+  }
+
+  @override
+  String siteDepthMinimum(String value) {
+    return '$value m mínimo';
+  }
+
+  @override
+  String siteDepthMaximum(String value) {
+    return '$value m máximo';
+  }
+
+  @override
+  String siteCoordinateEndName(String name) {
+    return '$name (final)';
+  }
 }

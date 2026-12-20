@@ -161,6 +161,7 @@ const symbiontCatalogFormats = {
   CatalogFmt.ornithology,
   CatalogFmt.herpetology,
   CatalogFmt.invertebrateZoology,
+  CatalogFmt.aquaticInvertebrates,
   CatalogFmt.ichthyology,
 };
 

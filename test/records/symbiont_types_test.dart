@@ -33,6 +33,7 @@ void main() {
     expect(supportsSymbionts(CatalogFmt.herpetology), isTrue);
     expect(supportsSymbionts(CatalogFmt.ichthyology), isTrue);
     expect(supportsSymbionts(CatalogFmt.invertebrateZoology), isTrue);
+    expect(supportsSymbionts(CatalogFmt.aquaticInvertebrates), isTrue);
   });
 
   test('anatomical locations narrow to the selected category', () {

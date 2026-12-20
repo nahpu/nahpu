@@ -106,6 +106,7 @@ class SiteWriterServices extends AppServices {
         List<String> siteDetails = [
           data.siteID.toString(),
           attribute?.habitatType ?? '',
+          attribute?.microhabitat ?? '',
           attribute?.habitatCondition ?? '',
           attribute?.habitatDescription ?? '',
           attribute?.canopyCover ?? '',

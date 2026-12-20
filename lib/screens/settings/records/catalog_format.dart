@@ -47,6 +47,7 @@ class CatalogFmtSelectionState extends ConsumerState<CatalogFmtSelection> {
                       String catalogFmtStr = catalogFmt.localizedLabel(l10n);
                       return CommonSettingTile(
                         title: catalogFmtStr,
+                        label: catalogFmt.localizedDescription(l10n),
                         titleBadge: isCatalogFmtBeta(catalogFmt)
                             ? const BetaBadge()
                             : null,

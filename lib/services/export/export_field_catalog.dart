@@ -160,7 +160,8 @@ bool _matchesSpecimenRecordType(
     SpecimenRecordType.mammals => catalog == CatalogFmt.mammalogy,
     SpecimenRecordType.herpetofauna => catalog == CatalogFmt.herpetology,
     SpecimenRecordType.invertebrates =>
-      catalog == CatalogFmt.invertebrateZoology,
+      catalog == CatalogFmt.invertebrateZoology ||
+          catalog == CatalogFmt.aquaticInvertebrates,
     SpecimenRecordType.fishes => catalog == CatalogFmt.ichthyology,
     SpecimenRecordType.fossils => catalog == CatalogFmt.paleontology,
     SpecimenRecordType.allTaxa => true,

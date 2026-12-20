@@ -187,6 +187,21 @@ class CoordinateDetailsState extends ConsumerState<CoordinateDetails> {
   String? _dmsLatitude;
   String? _dmsLongitude;
 
+  String? _depthRangeLabel(BuildContext context) {
+    final minimum = widget.coordinate.minimumDepthInMeters;
+    final maximum = widget.coordinate.maximumDepthInMeters;
+    final l10n = context.l10n;
+    if (minimum != null && maximum != null) {
+      return l10n.siteDepthRange(
+        minimum.truncateZero(),
+        maximum.truncateZero(),
+      );
+    }
+    if (minimum != null) return l10n.siteDepthMinimum(minimum.truncateZero());
+    if (maximum != null) return l10n.siteDepthMaximum(maximum.truncateZero());
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -269,6 +284,23 @@ class CoordinateDetailsState extends ConsumerState<CoordinateDetails> {
                 ? '${widget.coordinate.decimalLongitude} (${_dmsLongitude ?? context.l10n.projectLoading})'
                 : 'N/A',
           ),
+          if (widget.coordinate.endDecimalLatitude != null ||
+              widget.coordinate.endDecimalLongitude != null) ...[
+            const Divider(height: 16),
+            _buildDetailRow(
+              context,
+              Icons.pin_drop_outlined,
+              context.l10n.siteEndLatitude,
+              widget.coordinate.endDecimalLatitude?.toString() ?? 'N/A',
+            ),
+            const Divider(height: 16),
+            _buildDetailRow(
+              context,
+              Icons.pin_drop_outlined,
+              context.l10n.siteEndLongitude,
+              widget.coordinate.endDecimalLongitude?.toString() ?? 'N/A',
+            ),
+          ],
           if (widget.coordinate.verbatimCoordinateSystem != null) ...[
             const Divider(height: 16),
             _buildDetailRow(
@@ -301,6 +333,15 @@ class CoordinateDetailsState extends ConsumerState<CoordinateDetails> {
                 ? '${widget.coordinate.elevationInMeter?.truncateZero()} m'
                 : 'N/A',
           ),
+          if (_depthRangeLabel(context) case final depth?) ...[
+            const Divider(height: 16),
+            _buildDetailRow(
+              context,
+              Icons.water_outlined,
+              context.l10n.siteDepth,
+              depth,
+            ),
+          ],
           const Divider(height: 16),
           _buildDetailRow(
             context,
@@ -457,8 +498,22 @@ class _CoordinateDetailMap extends StatelessWidget {
       latitude: coordinate.decimalLatitude,
       longitude: coordinate.decimalLongitude,
     );
+    final endLatitude = coordinate.endDecimalLatitude;
+    final endLongitude = coordinate.endDecimalLongitude;
+    final points = [
+      point,
+      if (endLatitude != null && endLongitude != null)
+        CoordinateMapPoint(
+          id: -(point.id == 0 ? 1 : point.id),
+          name: name.isNotEmpty
+              ? context.l10n.siteCoordinateEndName(name)
+              : context.l10n.siteEndOfSample,
+          latitude: endLatitude,
+          longitude: endLongitude,
+        ),
+    ];
     return CoordinateLocationMap(
-      points: [point],
+      points: points,
       selectedPointId: point.id,
       onPointSelected: (_) {},
     );

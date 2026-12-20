@@ -116,6 +116,7 @@ class SpecimenServices extends AppServices {
           await _createHerpSpecimen(specimenUuid);
           break;
         case CatalogFmt.invertebrateZoology:
+        case CatalogFmt.aquaticInvertebrates:
           await _createInvertebrateSpecimen(specimenUuid);
           break;
         case CatalogFmt.ichthyology:
@@ -668,6 +669,7 @@ class SpecimenServices extends AppServices {
         await deleteHerpAttributes(specimenUuid);
         break;
       case CatalogFmt.invertebrateZoology:
+      case CatalogFmt.aquaticInvertebrates:
         await deleteInvertebrateAttributes(specimenUuid);
         break;
       case CatalogFmt.ichthyology:
@@ -707,6 +709,7 @@ class SpecimenServices extends AppServices {
           await deleteHerpAttributes(specimen.uuid);
           break;
         case CatalogFmt.invertebrateZoology:
+        case CatalogFmt.aquaticInvertebrates:
           await deleteInvertebrateAttributes(specimen.uuid);
           break;
         case CatalogFmt.ichthyology:

@@ -36,8 +36,18 @@ extension CatalogFmtLocalizedLabel on CatalogFmt {
     CatalogFmt.herpetology => l10n.labelCatalogFormatHerpetology,
     CatalogFmt.invertebrateZoology =>
       l10n.labelCatalogFormatInvertebrateZoology,
+    CatalogFmt.aquaticInvertebrates =>
+      l10n.labelCatalogFormatAquaticInvertebrates,
     CatalogFmt.ichthyology => l10n.labelCatalogFormatIchthyology,
     CatalogFmt.paleontology => l10n.labelCatalogFormatPaleontology,
+  };
+
+  /// A short note on what the format adds, shown under its name in the
+  /// catalog-format pickers; null when the name says enough.
+  String? localizedDescription(AppLocalizations l10n) => switch (this) {
+    CatalogFmt.aquaticInvertebrates =>
+      l10n.catalogFormatAquaticInvertebratesDescription,
+    _ => null,
   };
 }
 
@@ -694,6 +704,7 @@ extension SiteCopyFieldLocalizedLabel on SiteCopyField {
     SiteCopyField.locality => l10n.siteCopyFieldPreciseLocality,
     SiteCopyField.remark => l10n.symbiontRemarks,
     SiteCopyField.habitatType => l10n.siteCopyFieldHabitatType,
+    SiteCopyField.microhabitat => l10n.siteMicrohabitat,
     SiteCopyField.habitatCondition => l10n.siteCopyFieldHabitatCondition,
     SiteCopyField.habitatDescription => l10n.siteCopyFieldHabitatDescription,
     SiteCopyField.canopyCover => l10n.siteCopyFieldCanopyCover,

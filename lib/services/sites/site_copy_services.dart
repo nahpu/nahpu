@@ -238,6 +238,10 @@ class SiteCopyServices extends AppServices {
                 coordinate.verbatimCoordinateSystem,
               ),
               elevationInMeter: db.Value(coordinate.elevationInMeter),
+              endDecimalLatitude: db.Value(coordinate.endDecimalLatitude),
+              endDecimalLongitude: db.Value(coordinate.endDecimalLongitude),
+              minimumDepthInMeters: db.Value(coordinate.minimumDepthInMeters),
+              maximumDepthInMeters: db.Value(coordinate.maximumDepthInMeters),
               datum: db.Value(coordinate.datum),
               uncertaintyInMeters: db.Value(coordinate.uncertaintyInMeters),
               gpsUnit: db.Value(coordinate.gpsUnit),
@@ -280,6 +284,7 @@ class SiteCopyServices extends AppServices {
       site.locality,
       site.remark,
       attribute?.habitatType,
+      attribute?.microhabitat,
       attribute?.habitatCondition,
       attribute?.habitatDescription,
       attribute?.canopyCover,
@@ -378,6 +383,9 @@ class SiteCopyServices extends AppServices {
     return SiteAttributeCompanion(
       habitatType: fields.contains(SiteCopyField.habitatType)
           ? db.Value(source?.habitatType)
+          : const db.Value.absent(),
+      microhabitat: fields.contains(SiteCopyField.microhabitat)
+          ? db.Value(source?.microhabitat)
           : const db.Value.absent(),
       habitatCondition: fields.contains(SiteCopyField.habitatCondition)
           ? db.Value(source?.habitatCondition)
