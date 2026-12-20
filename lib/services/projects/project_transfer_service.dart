@@ -124,6 +124,11 @@ class ProjectTransferService extends AppServices {
       'specimenUuid',
       specimenUuids,
     );
+    records['preparationHistory'] = await _rowsForStrings(
+      'preparationHistory',
+      'specimenUuid',
+      specimenUuids,
+    );
     records['specimenPartIndividual'] = await _rowsForIds(
       'specimenPartIndividual',
       'partID',
@@ -1628,6 +1633,18 @@ class ProjectTransferService extends AppServices {
         );
       }
     }
+    for (final row in payload.rows('preparationHistory')) {
+      final sourceUuid = row['specimenUuid'] as String?;
+      if (!specimensUsingImportedChildren.contains(sourceUuid)) continue;
+      final uuid = specimenMap[sourceUuid];
+      if (uuid != null) {
+        await _insert(
+          'preparationHistory',
+          {...row, 'specimenUuid': uuid},
+          omit: {'id'},
+        );
+      }
+    }
     final individualMap = <int, int>{};
     for (final row in payload.rows('specimenIndividual')) {
       final sourceUuid = row['specimenUuid'] as String?;
@@ -2142,6 +2159,7 @@ class ProjectTransferService extends AppServices {
       'fishAttribute',
       'fossilAttribute',
       'specimenIndividual',
+      'preparationHistory',
       'specimenPart',
       'symbiontDetection',
       'symbiont',
@@ -2210,6 +2228,7 @@ class ProjectTransferService extends AppServices {
       'fishAttribute',
       'fossilAttribute',
       'specimenIndividual',
+      'preparationHistory',
       'specimenPart',
       'symbiontDetection',
       'symbiont',

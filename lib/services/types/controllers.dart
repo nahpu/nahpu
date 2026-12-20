@@ -1763,12 +1763,15 @@ class SymbiontFormCtrModel {
   }
 }
 
+/// Form state for one preparation history entry; [id] is null until saved.
 class PreparationHistoryCtrModel {
   PreparationHistoryCtrModel({
+    this.id,
     required this.prepMethodCtr,
     required this.prepDateCtr,
     required this.prepNoteCtr,
   });
+  final int? id;
   String? prepMethodCtr;
   DateEditingController prepDateCtr;
   TextEditingController prepNoteCtr;
@@ -1778,6 +1781,14 @@ class PreparationHistoryCtrModel {
     prepDateCtr: DateEditingController(),
     prepNoteCtr: TextEditingController(),
   );
+
+  factory PreparationHistoryCtrModel.fromData(PreparationHistoryData data) =>
+      PreparationHistoryCtrModel(
+        id: data.id,
+        prepMethodCtr: data.preparationMethod,
+        prepDateCtr: DateEditingController(date: data.preparationDate),
+        prepNoteCtr: TextEditingController(text: data.preparationNotes ?? ''),
+      );
 
   void dispose() {
     prepDateCtr.dispose();

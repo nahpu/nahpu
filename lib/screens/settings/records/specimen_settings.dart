@@ -119,6 +119,14 @@ class SpecimenSelectionState extends ConsumerState<SpecimenSelection> {
                   typeName: l10n.formsVocabCondition,
                   pluralName: l10n.formsVocabConditionPlural,
                 ),
+                if (catalogFmt.asData?.value == CatalogFmt.paleontology)
+                  ControlledVocabularySetting(
+                    title: l10n.recordsSpecimenPreparationHistoryMethods,
+                    typePrefKey: preparationHistoryMethodPrefKey,
+                    fmtPrefKey: preparationHistoryMethodFmtPrefKey,
+                    typeName: l10n.formsVocabPreparationMethod,
+                    pluralName: l10n.formsVocabPreparationMethodPlural,
+                  ),
                 ...catalogFmt.when(
                   data: (format) => supportsSymbionts(format)
                       ? [SymbiontSettings(isMobile: isMobile)]

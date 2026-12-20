@@ -38,6 +38,8 @@ mixin _$CoordinateQueryMixin on DatabaseAccessor<Database> {
       attachedDatabase.invertebrateAttribute;
   FishAttribute get fishAttribute => attachedDatabase.fishAttribute;
   FossilAttribute get fossilAttribute => attachedDatabase.fossilAttribute;
+  PreparationHistory get preparationHistory =>
+      attachedDatabase.preparationHistory;
   SymbiontDetection get symbiontDetection => attachedDatabase.symbiontDetection;
   Symbiont get symbiont => attachedDatabase.symbiont;
   SpecimenPart get specimenPart => attachedDatabase.specimenPart;
@@ -128,6 +130,11 @@ class CoordinateQueryManager {
       $FishAttributeTableManager(_db.attachedDatabase, _db.fishAttribute);
   $FossilAttributeTableManager get fossilAttribute =>
       $FossilAttributeTableManager(_db.attachedDatabase, _db.fossilAttribute);
+  $PreparationHistoryTableManager get preparationHistory =>
+      $PreparationHistoryTableManager(
+        _db.attachedDatabase,
+        _db.preparationHistory,
+      );
   $SymbiontDetectionTableManager get symbiontDetection =>
       $SymbiontDetectionTableManager(
         _db.attachedDatabase,

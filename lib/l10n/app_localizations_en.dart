@@ -1118,6 +1118,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordsSiteDatums => 'Datums';
 
   @override
+  String get recordsSiteContinentalSubtypes => 'Continental Subtypes';
+
+  @override
+  String get recordsSiteMarineSubtypes => 'Marine Subtypes';
+
+  @override
+  String get recordsSiteStandardPreservationTypes =>
+      'Standard Preservation Types';
+
+  @override
   String get recordsSiteGeographyFields => 'Geography fields';
 
   @override
@@ -3445,6 +3455,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formsVocabCollectionMethodPlural => 'collection methods';
 
   @override
+  String get formsVocabContinentalSubtype => 'continental subtype';
+
+  @override
+  String get formsVocabContinentalSubtypePlural => 'continental subtypes';
+
+  @override
+  String get formsVocabMarineSubtype => 'marine subtype';
+
+  @override
+  String get formsVocabMarineSubtypePlural => 'marine subtypes';
+
+  @override
+  String get formsVocabStandardPreservationType => 'standard preservation type';
+
+  @override
+  String get formsVocabStandardPreservationTypePlural =>
+      'standard preservation types';
+
+  @override
   String get formsVocabPersonnelRole => 'personnel role';
 
   @override
@@ -5008,6 +5037,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelCatalogFormatIchthyology => 'Ichthyology';
 
   @override
+  String get labelCatalogFormatPaleontology => 'Paleontology';
+
+  @override
   String get labelSpecimenRecordTypeAllTaxa => 'All taxa';
 
   @override
@@ -5024,6 +5056,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelSpecimenRecordTypeFishes => 'Fishes';
+
+  @override
+  String get labelSpecimenRecordTypeFossils => 'Fossils';
 
   @override
   String get labelProjectToolCategoryUtilities => 'Utilities';
@@ -13319,4 +13354,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String sharedRecordSiteOtherProject(String code) {
     return 'Site $code belongs to another project.';
   }
+
+  @override
+  String get recordsSpecimenPreparationHistoryMethods =>
+      'Preparation History Methods';
+
+  @override
+  String get specimenPreparationHistory => 'Preparation History';
+
+  @override
+  String get specimenPreparationHistoryEmpty => 'No preparation steps yet';
+
+  @override
+  String get specimenPreparationHistoryAddStep => 'Add step';
+
+  @override
+  String get specimenPreparationStepAddTitle => 'Add Preparation Step';
+
+  @override
+  String get specimenPreparationStepEditTitle => 'Edit Preparation Step';
+
+  @override
+  String get specimenPreparationStep => 'Preparation step';
+
+  @override
+  String get specimenPreparationDate => 'Preparation date';
+
+  @override
+  String get specimenPreparationDateHint => 'Enter date';
+
+  @override
+  String get specimenPreparationMethod => 'Preparation method';
+
+  @override
+  String get specimenPreparationMethodHint => 'Choose a preparation method';
+
+  @override
+  String get specimenPreparationNotes => 'Preparation notes';
+
+  @override
+  String get specimenPreparationNotesHint =>
+      'Enter notes on the preparation step';
+
+  @override
+  String get specimenPreparationUnknownMethod => 'Unknown method';
+
+  @override
+  String get specimenPreparationDeleteTitle => 'Delete preparation step?';
+
+  @override
+  String get specimenPreparationDeletePrompt =>
+      'This preparation step will be permanently deleted.';
+
+  @override
+  String get specimenPreparationLoadError =>
+      'Could not load the preparation history.';
 }

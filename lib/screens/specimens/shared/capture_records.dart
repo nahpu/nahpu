@@ -380,6 +380,7 @@ class MethodField extends ConsumerWidget {
 
   final String specimenUuid;
   final SpecimenFormCtrModel specimenCtr;
+
   /// Field label; defaults to the localized "Method".
   final String? title;
 

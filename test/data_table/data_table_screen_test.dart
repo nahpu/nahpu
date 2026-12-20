@@ -753,6 +753,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add field rules'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add field rules'));
     await tester.pumpAndSettle();
     expect(find.byType(DataTableFilterSheet), findsNothing);

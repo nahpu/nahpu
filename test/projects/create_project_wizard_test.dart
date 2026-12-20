@@ -133,7 +133,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(CreateProjectForm)),
     );
-    await tester.tap(find.text('Create new project'));
+    await tester.tap(find.text('Create new'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Project name*'),

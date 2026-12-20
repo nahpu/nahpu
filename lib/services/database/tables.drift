@@ -577,6 +577,17 @@ CREATE TABLE fossilAttribute (
     FOREIGN KEY(specimenUuid) REFERENCES specimen(uuid)
 );
 
+-- Dated preparation steps of a specimen, such as fossil preparation. One
+-- specimen has any number of entries.
+CREATE TABLE preparationHistory (
+    id INT NOT NULL PRIMARY KEY AUTOINCREMENT, -- internal id
+    specimenUuid TEXT NOT NULL,
+    preparationDate TEXT,
+    preparationMethod TEXT,
+    preparationNotes TEXT,
+    FOREIGN KEY(specimenUuid) REFERENCES specimen(uuid) ON DELETE CASCADE
+);
+
 CREATE TABLE symbiontDetection (
     specimenUuid TEXT NOT NULL,
     symbiontExamined INT,
@@ -943,6 +954,9 @@ ON specimenPart(specimenUuid);
 
 CREATE INDEX IF NOT EXISTS specimen_individual_specimen_idx
 ON specimenIndividual(specimenUuid);
+
+CREATE INDEX IF NOT EXISTS preparation_history_specimen_idx
+ON preparationHistory(specimenUuid);
 
 CREATE INDEX IF NOT EXISTS specimen_part_individual_individual_idx
 ON specimenPartIndividual(individualID);

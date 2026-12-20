@@ -37,6 +37,7 @@ extension CatalogFmtLocalizedLabel on CatalogFmt {
     CatalogFmt.invertebrateZoology =>
       l10n.labelCatalogFormatInvertebrateZoology,
     CatalogFmt.ichthyology => l10n.labelCatalogFormatIchthyology,
+    CatalogFmt.paleontology => l10n.labelCatalogFormatPaleontology,
   };
 }
 
@@ -88,6 +89,7 @@ extension SpecimenRecordTypeLocalizedLabel on SpecimenRecordType {
     SpecimenRecordType.invertebrates =>
       l10n.labelSpecimenRecordTypeInvertebrates,
     SpecimenRecordType.fishes => l10n.labelSpecimenRecordTypeFishes,
+    SpecimenRecordType.fossils => l10n.labelSpecimenRecordTypeFossils,
   };
 }
 

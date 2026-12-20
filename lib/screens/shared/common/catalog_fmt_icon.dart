@@ -55,5 +55,6 @@ class CatalogFmtIcon extends StatelessWidget {
     CatalogFmt.herpetology => 1.15,
     CatalogFmt.ornithology => 1.15,
     CatalogFmt.invertebrateZoology => 1.1,
+    CatalogFmt.paleontology => 1.1,
   };
 }

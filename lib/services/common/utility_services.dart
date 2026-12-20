@@ -53,6 +53,8 @@ class UtilityServices extends AppServices {
         return await SymbiontQuery(dbAccess).getDistinctDetectionMethods();
       case symbiontPreparationMethodPrefKey:
         return await SymbiontQuery(dbAccess).getDistinctPreparationMethods();
+      case preparationHistoryMethodPrefKey:
+        return await PreparationHistoryQuery(dbAccess).getDistinctMethods();
       case symbiontAnatomicalLocationPrefKey:
         return await SymbiontQuery(dbAccess).getDistinctAnatomicalLocations();
       case symbiontStoragePrefKey:
@@ -177,6 +179,8 @@ class UtilityServices extends AppServices {
         return 'symbiont::detectionMethod';
       case symbiontPreparationMethodPrefKey:
         return 'symbiont::preparationMethod';
+      case preparationHistoryMethodPrefKey:
+        return 'preparationHistory::preparationMethod';
       case symbiontAnatomicalLocationPrefKey:
         return 'symbiont::anatomicalLocation';
       case symbiontStoragePrefKey:

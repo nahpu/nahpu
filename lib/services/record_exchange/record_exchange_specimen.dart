@@ -53,6 +53,9 @@ class RecordExchangeSpecimen extends AppServices {
     final individuals = await SpecimenIndividualQuery(
       dbAccess,
     ).getIndividuals(specimenUuid);
+    final preparationHistory = await PreparationHistoryQuery(
+      dbAccess,
+    ).getBySpecimenUuid(specimenUuid);
     final partIndividuals = await SpecimenPartIndividualQuery(
       dbAccess,
     ).getLinksForSpecimen(specimenUuid);
@@ -82,6 +85,14 @@ class RecordExchangeSpecimen extends AppServices {
               }),
               'sourcePartId': value.id,
             },
+          )
+          .toList(growable: false),
+      'preparationHistory': preparationHistory
+          .map(
+            (value) => RecordExchangeDatabase.without(value.toJson(), {
+              'id',
+              'specimenUuid',
+            }),
           )
           .toList(growable: false),
       'individuals': individuals
@@ -249,6 +260,7 @@ class RecordExchangeSpecimen extends AppServices {
       sourceSpecimenTaxonomyId: specimenJson['sourceSpeciesID'] as int?,
     );
     await _importIndividuals(payload, newUuid, partIds, symbiontIds);
+    await _importPreparationHistory(payload, newUuid);
     await _importAssociatedData(payload, newUuid);
     await RecordExchangeCustomFields(ref: ref).import(
       payload.data['customFields'],
@@ -574,6 +586,7 @@ class RecordExchangeSpecimen extends AppServices {
       dbAccess.fishAttribute,
     )..where((row) => row.specimenUuid.equals(uuid))).go();
     await SpecimenIndividualQuery(dbAccess).deleteIndividuals(uuid);
+    await PreparationHistoryQuery(dbAccess).deleteBySpecimenUuid(uuid);
   }
 
   Future<void> _importAttributes(
@@ -714,6 +727,31 @@ class RecordExchangeSpecimen extends AppServices {
       if (sourceId != null) idMap[sourceId] = id;
     }
     return idMap;
+  }
+
+  /// Imports the dated preparation steps. Payloads from before v27 have none.
+  Future<void> _importPreparationHistory(
+    RecordExchangePayload payload,
+    String uuid,
+  ) async {
+    for (final json in RecordExchangePayload.mapList(
+      payload.data['preparationHistory'],
+    )) {
+      await PreparationHistoryQuery(dbAccess).insertEntry(
+        PreparationHistoryCompanion.insert(
+          specimenUuid: uuid,
+          preparationDate: db.Value(
+            RecordExchangeDatabase.optionalString(json['preparationDate']),
+          ),
+          preparationMethod: db.Value(
+            RecordExchangeDatabase.optionalString(json['preparationMethod']),
+          ),
+          preparationNotes: db.Value(
+            RecordExchangeDatabase.optionalString(json['preparationNotes']),
+          ),
+        ),
+      );
+    }
   }
 
   /// Imports lot individuals and relinks them to the imported parts and

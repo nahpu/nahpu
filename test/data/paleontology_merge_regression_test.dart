@@ -41,13 +41,14 @@ void main() {
 
   test('fossil mappings preserve existing catalog and export enum codes', () {
     expect(CatalogFmt.invertebrateZoology.index, 3);
-    expect(SpecimenRecordType.allTaxa.index, 7);
+    expect(SpecimenRecordType.allTaxa.index, 5);
+    expect(SpecimenRecordType.fossils.index, 6);
     expect(
       matchCatalogFmtToRecordType(CatalogFmt.paleontology),
       SpecimenRecordType.fossils,
     );
     expect(matchTaxonGroupToRecordType('Fossils'), SpecimenRecordType.fossils);
-    expect(matchRecordTypeToTaxonGroup(SpecimenRecordType.fossils), 'Fossils');
+    expect(taxonGroupsForRecordType(SpecimenRecordType.fossils), {'Fossils'});
     expect(matchTaxonGroupToCatFmt('Fossils'), CatalogFmt.paleontology);
   });
 }

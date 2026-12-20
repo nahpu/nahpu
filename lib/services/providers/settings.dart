@@ -102,6 +102,8 @@ const String symbiontInteractionTypePrefKey = 'symbiontInteractionTypes';
 const String symbiontInteractionTypeFmtPrefKey = 'symbiontInteractionTypeFmt';
 const String symbiontDetectionMethodPrefKey = 'symbiontDetectionMethods';
 const String symbiontDetectionMethodFmtPrefKey = 'symbiontDetectionMethodFmt';
+const String preparationHistoryMethodPrefKey = 'preparationHistoryMethods';
+const String preparationHistoryMethodFmtPrefKey = 'preparationHistoryMethodFmt';
 const String symbiontPreparationMethodPrefKey = 'symbiontPreparationMethods';
 const String symbiontPreparationMethodFmtPrefKey =
     'symbiontPreparationMethodFmt';
@@ -319,6 +321,8 @@ List<String> getDefaultOptionsList(String prefKey) {
       return defaultSymbiontDetectionMethods;
     case symbiontPreparationMethodPrefKey:
       return defaultSymbiontPreparationMethods;
+    case preparationHistoryMethodPrefKey:
+      return defaultPreparationMethod;
     case symbiontAnatomicalLocationPrefKey:
       return defaultSymbiontAnatomicalLocations;
     case symbiontStoragePrefKey:

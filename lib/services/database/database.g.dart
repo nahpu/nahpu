@@ -21502,6 +21502,404 @@ class FossilAttributeCompanion extends UpdateCompanion<FossilAttributeData> {
   }
 }
 
+class PreparationHistory extends Table
+    with TableInfo<PreparationHistory, PreparationHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  PreparationHistory(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
+  );
+  static const VerificationMeta _specimenUuidMeta = const VerificationMeta(
+    'specimenUuid',
+  );
+  late final GeneratedColumn<String> specimenUuid = GeneratedColumn<String>(
+    'specimenUuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _preparationDateMeta = const VerificationMeta(
+    'preparationDate',
+  );
+  late final GeneratedColumn<String> preparationDate = GeneratedColumn<String>(
+    'preparationDate',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _preparationMethodMeta = const VerificationMeta(
+    'preparationMethod',
+  );
+  late final GeneratedColumn<String> preparationMethod =
+      GeneratedColumn<String>(
+        'preparationMethod',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: '',
+      );
+  static const VerificationMeta _preparationNotesMeta = const VerificationMeta(
+    'preparationNotes',
+  );
+  late final GeneratedColumn<String> preparationNotes = GeneratedColumn<String>(
+    'preparationNotes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    specimenUuid,
+    preparationDate,
+    preparationMethod,
+    preparationNotes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'preparationHistory';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PreparationHistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('specimenUuid')) {
+      context.handle(
+        _specimenUuidMeta,
+        specimenUuid.isAcceptableOrUnknown(
+          data['specimenUuid']!,
+          _specimenUuidMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_specimenUuidMeta);
+    }
+    if (data.containsKey('preparationDate')) {
+      context.handle(
+        _preparationDateMeta,
+        preparationDate.isAcceptableOrUnknown(
+          data['preparationDate']!,
+          _preparationDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('preparationMethod')) {
+      context.handle(
+        _preparationMethodMeta,
+        preparationMethod.isAcceptableOrUnknown(
+          data['preparationMethod']!,
+          _preparationMethodMeta,
+        ),
+      );
+    }
+    if (data.containsKey('preparationNotes')) {
+      context.handle(
+        _preparationNotesMeta,
+        preparationNotes.isAcceptableOrUnknown(
+          data['preparationNotes']!,
+          _preparationNotesMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PreparationHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PreparationHistoryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      specimenUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}specimenUuid'],
+      )!,
+      preparationDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preparationDate'],
+      ),
+      preparationMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preparationMethod'],
+      ),
+      preparationNotes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preparationNotes'],
+      ),
+    );
+  }
+
+  @override
+  PreparationHistory createAlias(String alias) {
+    return PreparationHistory(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(specimenUuid)REFERENCES specimen(uuid)ON DELETE CASCADE',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class PreparationHistoryData extends DataClass
+    implements Insertable<PreparationHistoryData> {
+  final int id;
+
+  /// internal id
+  final String specimenUuid;
+  final String? preparationDate;
+  final String? preparationMethod;
+  final String? preparationNotes;
+  const PreparationHistoryData({
+    required this.id,
+    required this.specimenUuid,
+    this.preparationDate,
+    this.preparationMethod,
+    this.preparationNotes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['specimenUuid'] = Variable<String>(specimenUuid);
+    if (!nullToAbsent || preparationDate != null) {
+      map['preparationDate'] = Variable<String>(preparationDate);
+    }
+    if (!nullToAbsent || preparationMethod != null) {
+      map['preparationMethod'] = Variable<String>(preparationMethod);
+    }
+    if (!nullToAbsent || preparationNotes != null) {
+      map['preparationNotes'] = Variable<String>(preparationNotes);
+    }
+    return map;
+  }
+
+  PreparationHistoryCompanion toCompanion(bool nullToAbsent) {
+    return PreparationHistoryCompanion(
+      id: Value(id),
+      specimenUuid: Value(specimenUuid),
+      preparationDate: preparationDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preparationDate),
+      preparationMethod: preparationMethod == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preparationMethod),
+      preparationNotes: preparationNotes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preparationNotes),
+    );
+  }
+
+  factory PreparationHistoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PreparationHistoryData(
+      id: serializer.fromJson<int>(json['id']),
+      specimenUuid: serializer.fromJson<String>(json['specimenUuid']),
+      preparationDate: serializer.fromJson<String?>(json['preparationDate']),
+      preparationMethod: serializer.fromJson<String?>(
+        json['preparationMethod'],
+      ),
+      preparationNotes: serializer.fromJson<String?>(json['preparationNotes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'specimenUuid': serializer.toJson<String>(specimenUuid),
+      'preparationDate': serializer.toJson<String?>(preparationDate),
+      'preparationMethod': serializer.toJson<String?>(preparationMethod),
+      'preparationNotes': serializer.toJson<String?>(preparationNotes),
+    };
+  }
+
+  PreparationHistoryData copyWith({
+    int? id,
+    String? specimenUuid,
+    Value<String?> preparationDate = const Value.absent(),
+    Value<String?> preparationMethod = const Value.absent(),
+    Value<String?> preparationNotes = const Value.absent(),
+  }) => PreparationHistoryData(
+    id: id ?? this.id,
+    specimenUuid: specimenUuid ?? this.specimenUuid,
+    preparationDate: preparationDate.present
+        ? preparationDate.value
+        : this.preparationDate,
+    preparationMethod: preparationMethod.present
+        ? preparationMethod.value
+        : this.preparationMethod,
+    preparationNotes: preparationNotes.present
+        ? preparationNotes.value
+        : this.preparationNotes,
+  );
+  PreparationHistoryData copyWithCompanion(PreparationHistoryCompanion data) {
+    return PreparationHistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      specimenUuid: data.specimenUuid.present
+          ? data.specimenUuid.value
+          : this.specimenUuid,
+      preparationDate: data.preparationDate.present
+          ? data.preparationDate.value
+          : this.preparationDate,
+      preparationMethod: data.preparationMethod.present
+          ? data.preparationMethod.value
+          : this.preparationMethod,
+      preparationNotes: data.preparationNotes.present
+          ? data.preparationNotes.value
+          : this.preparationNotes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreparationHistoryData(')
+          ..write('id: $id, ')
+          ..write('specimenUuid: $specimenUuid, ')
+          ..write('preparationDate: $preparationDate, ')
+          ..write('preparationMethod: $preparationMethod, ')
+          ..write('preparationNotes: $preparationNotes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    specimenUuid,
+    preparationDate,
+    preparationMethod,
+    preparationNotes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PreparationHistoryData &&
+          other.id == this.id &&
+          other.specimenUuid == this.specimenUuid &&
+          other.preparationDate == this.preparationDate &&
+          other.preparationMethod == this.preparationMethod &&
+          other.preparationNotes == this.preparationNotes);
+}
+
+class PreparationHistoryCompanion
+    extends UpdateCompanion<PreparationHistoryData> {
+  final Value<int> id;
+  final Value<String> specimenUuid;
+  final Value<String?> preparationDate;
+  final Value<String?> preparationMethod;
+  final Value<String?> preparationNotes;
+  const PreparationHistoryCompanion({
+    this.id = const Value.absent(),
+    this.specimenUuid = const Value.absent(),
+    this.preparationDate = const Value.absent(),
+    this.preparationMethod = const Value.absent(),
+    this.preparationNotes = const Value.absent(),
+  });
+  PreparationHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required String specimenUuid,
+    this.preparationDate = const Value.absent(),
+    this.preparationMethod = const Value.absent(),
+    this.preparationNotes = const Value.absent(),
+  }) : specimenUuid = Value(specimenUuid);
+  static Insertable<PreparationHistoryData> custom({
+    Expression<int>? id,
+    Expression<String>? specimenUuid,
+    Expression<String>? preparationDate,
+    Expression<String>? preparationMethod,
+    Expression<String>? preparationNotes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (specimenUuid != null) 'specimenUuid': specimenUuid,
+      if (preparationDate != null) 'preparationDate': preparationDate,
+      if (preparationMethod != null) 'preparationMethod': preparationMethod,
+      if (preparationNotes != null) 'preparationNotes': preparationNotes,
+    });
+  }
+
+  PreparationHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<String>? specimenUuid,
+    Value<String?>? preparationDate,
+    Value<String?>? preparationMethod,
+    Value<String?>? preparationNotes,
+  }) {
+    return PreparationHistoryCompanion(
+      id: id ?? this.id,
+      specimenUuid: specimenUuid ?? this.specimenUuid,
+      preparationDate: preparationDate ?? this.preparationDate,
+      preparationMethod: preparationMethod ?? this.preparationMethod,
+      preparationNotes: preparationNotes ?? this.preparationNotes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (specimenUuid.present) {
+      map['specimenUuid'] = Variable<String>(specimenUuid.value);
+    }
+    if (preparationDate.present) {
+      map['preparationDate'] = Variable<String>(preparationDate.value);
+    }
+    if (preparationMethod.present) {
+      map['preparationMethod'] = Variable<String>(preparationMethod.value);
+    }
+    if (preparationNotes.present) {
+      map['preparationNotes'] = Variable<String>(preparationNotes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PreparationHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('specimenUuid: $specimenUuid, ')
+          ..write('preparationDate: $preparationDate, ')
+          ..write('preparationMethod: $preparationMethod, ')
+          ..write('preparationNotes: $preparationNotes')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class SymbiontDetection extends Table
     with TableInfo<SymbiontDetection, SymbiontDetectionData> {
   @override
@@ -27298,6 +27696,7 @@ abstract class _$Database extends GeneratedDatabase {
       InvertebrateAttribute(this);
   late final FishAttribute fishAttribute = FishAttribute(this);
   late final FossilAttribute fossilAttribute = FossilAttribute(this);
+  late final PreparationHistory preparationHistory = PreparationHistory(this);
   late final SymbiontDetection symbiontDetection = SymbiontDetection(this);
   late final Symbiont symbiont = Symbiont(this);
   late final SpecimenPart specimenPart = SpecimenPart(this);
@@ -27376,6 +27775,10 @@ abstract class _$Database extends GeneratedDatabase {
     'specimen_individual_specimen_idx',
     'CREATE INDEX IF NOT EXISTS specimen_individual_specimen_idx ON specimenIndividual (specimenUuid)',
   );
+  late final Index preparationHistorySpecimenIdx = Index(
+    'preparation_history_specimen_idx',
+    'CREATE INDEX IF NOT EXISTS preparation_history_specimen_idx ON preparationHistory (specimenUuid)',
+  );
   late final Index specimenPartIndividualIndividualIdx = Index(
     'specimen_part_individual_individual_idx',
     'CREATE INDEX IF NOT EXISTS specimen_part_individual_individual_idx ON specimenPartIndividual (individualID)',
@@ -27450,6 +27853,7 @@ abstract class _$Database extends GeneratedDatabase {
     invertebrateAttribute,
     fishAttribute,
     fossilAttribute,
+    preparationHistory,
     symbiontDetection,
     symbiont,
     specimenPart,
@@ -27475,6 +27879,7 @@ abstract class _$Database extends GeneratedDatabase {
     collEventProjectSiteIdx,
     specimenPartSpecimenIdx,
     specimenIndividualSpecimenIdx,
+    preparationHistorySpecimenIdx,
     specimenPartIndividualIndividualIdx,
     symbiontIndividualIndividualIdx,
     associatedDataProjectIdx,
@@ -27556,6 +27961,13 @@ abstract class _$Database extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.insert,
       ),
       result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'specimen',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('preparationHistory', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -38527,6 +38939,223 @@ typedef $FossilAttributeProcessedTableManager =
       FossilAttributeData,
       PrefetchHooks Function()
     >;
+typedef $PreparationHistoryCreateCompanionBuilder =
+    PreparationHistoryCompanion Function({
+      Value<int> id,
+      required String specimenUuid,
+      Value<String?> preparationDate,
+      Value<String?> preparationMethod,
+      Value<String?> preparationNotes,
+    });
+typedef $PreparationHistoryUpdateCompanionBuilder =
+    PreparationHistoryCompanion Function({
+      Value<int> id,
+      Value<String> specimenUuid,
+      Value<String?> preparationDate,
+      Value<String?> preparationMethod,
+      Value<String?> preparationNotes,
+    });
+
+class $PreparationHistoryFilterComposer
+    extends Composer<_$Database, PreparationHistory> {
+  $PreparationHistoryFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get specimenUuid => $composableBuilder(
+    column: $table.specimenUuid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preparationDate => $composableBuilder(
+    column: $table.preparationDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preparationMethod => $composableBuilder(
+    column: $table.preparationMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preparationNotes => $composableBuilder(
+    column: $table.preparationNotes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $PreparationHistoryOrderingComposer
+    extends Composer<_$Database, PreparationHistory> {
+  $PreparationHistoryOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get specimenUuid => $composableBuilder(
+    column: $table.specimenUuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preparationDate => $composableBuilder(
+    column: $table.preparationDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preparationMethod => $composableBuilder(
+    column: $table.preparationMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preparationNotes => $composableBuilder(
+    column: $table.preparationNotes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $PreparationHistoryAnnotationComposer
+    extends Composer<_$Database, PreparationHistory> {
+  $PreparationHistoryAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get specimenUuid => $composableBuilder(
+    column: $table.specimenUuid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preparationDate => $composableBuilder(
+    column: $table.preparationDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preparationMethod => $composableBuilder(
+    column: $table.preparationMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preparationNotes => $composableBuilder(
+    column: $table.preparationNotes,
+    builder: (column) => column,
+  );
+}
+
+class $PreparationHistoryTableManager
+    extends
+        RootTableManager<
+          _$Database,
+          PreparationHistory,
+          PreparationHistoryData,
+          $PreparationHistoryFilterComposer,
+          $PreparationHistoryOrderingComposer,
+          $PreparationHistoryAnnotationComposer,
+          $PreparationHistoryCreateCompanionBuilder,
+          $PreparationHistoryUpdateCompanionBuilder,
+          (
+            PreparationHistoryData,
+            BaseReferences<
+              _$Database,
+              PreparationHistory,
+              PreparationHistoryData
+            >,
+          ),
+          PreparationHistoryData,
+          PrefetchHooks Function()
+        > {
+  $PreparationHistoryTableManager(_$Database db, PreparationHistory table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $PreparationHistoryFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $PreparationHistoryOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $PreparationHistoryAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> specimenUuid = const Value.absent(),
+                Value<String?> preparationDate = const Value.absent(),
+                Value<String?> preparationMethod = const Value.absent(),
+                Value<String?> preparationNotes = const Value.absent(),
+              }) => PreparationHistoryCompanion(
+                id: id,
+                specimenUuid: specimenUuid,
+                preparationDate: preparationDate,
+                preparationMethod: preparationMethod,
+                preparationNotes: preparationNotes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String specimenUuid,
+                Value<String?> preparationDate = const Value.absent(),
+                Value<String?> preparationMethod = const Value.absent(),
+                Value<String?> preparationNotes = const Value.absent(),
+              }) => PreparationHistoryCompanion.insert(
+                id: id,
+                specimenUuid: specimenUuid,
+                preparationDate: preparationDate,
+                preparationMethod: preparationMethod,
+                preparationNotes: preparationNotes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<PreparationHistory, PreparationHistoryData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$Database,
+                    PreparationHistory,
+                    PreparationHistoryData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $PreparationHistoryProcessedTableManager =
+    ProcessedTableManager<
+      _$Database,
+      PreparationHistory,
+      PreparationHistoryData,
+      $PreparationHistoryFilterComposer,
+      $PreparationHistoryOrderingComposer,
+      $PreparationHistoryAnnotationComposer,
+      $PreparationHistoryCreateCompanionBuilder,
+      $PreparationHistoryUpdateCompanionBuilder,
+      (
+        PreparationHistoryData,
+        BaseReferences<_$Database, PreparationHistory, PreparationHistoryData>,
+      ),
+      PreparationHistoryData,
+      PrefetchHooks Function()
+    >;
 typedef $SymbiontDetectionCreateCompanionBuilder =
     SymbiontDetectionCompanion Function({
       required String specimenUuid,
@@ -41517,6 +42146,8 @@ class $DatabaseManager {
       $FishAttributeTableManager(_db, _db.fishAttribute);
   $FossilAttributeTableManager get fossilAttribute =>
       $FossilAttributeTableManager(_db, _db.fossilAttribute);
+  $PreparationHistoryTableManager get preparationHistory =>
+      $PreparationHistoryTableManager(_db, _db.preparationHistory);
   $SymbiontDetectionTableManager get symbiontDetection =>
       $SymbiontDetectionTableManager(_db, _db.symbiontDetection);
   $SymbiontTableManager get symbiont =>

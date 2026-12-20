@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 /// Screens already moved to `context.l10n`. Add a file once it has no
 /// user-facing literals left, so later edits cannot slip English back in.
 final _localizedFiles = [
+  p.join('lib', 'screens', 'specimens', 'shared', 'preparation_history.dart'),
   p.join('lib', 'screens', 'home', 'home.dart'),
   p.join('lib', 'screens', 'home', 'components', 'body.dart'),
   p.join('lib', 'screens', 'home', 'components', 'cookbook.dart'),

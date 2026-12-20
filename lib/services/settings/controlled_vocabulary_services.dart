@@ -26,6 +26,7 @@ const controlledVocabularyPrefKeys = [
   specimenSexPrefKey,
   idMethodPrefKey,
   lifeStagePrefKey,
+  preparationHistoryMethodPrefKey,
   symbiontInteractionTypePrefKey,
   symbiontCategoryPrefKey,
   symbiontDetectionMethodPrefKey,
@@ -72,7 +73,7 @@ final effectiveUserDefinedFieldProvider = FutureProvider.autoDispose
         collMethodPrefKey => await CollMethodQuery(
           database,
         ).getDistinctMethods(),
-        collMethodPaleoPrefKey => await CollEffortQuery(
+        collMethodPaleoPrefKey => await CollMethodQuery(
           database,
         ).getDistinctMethods(),
         collRolePrefKey => await CollPersonnelQuery(
@@ -91,6 +92,9 @@ final effectiveUserDefinedFieldProvider = FutureProvider.autoDispose
         lifeStagePrefKey => await SpecimenQuery(
           database,
         ).getDistinctLifeStages(),
+        preparationHistoryMethodPrefKey => await PreparationHistoryQuery(
+          database,
+        ).getDistinctMethods(),
         symbiontInteractionTypePrefKey => await SymbiontQuery(
           database,
         ).getDistinctInteractionTypes(),

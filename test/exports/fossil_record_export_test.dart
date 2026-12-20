@@ -143,7 +143,14 @@ void main() {
       expect(record['fossilSite::sedimentologyRemark'], 'Cross-bedded');
       expect(record['specimen::genus'], '');
       expect(record.keys, isNot(contains('measurement::totalLength')));
-      expect(record.keys.any((key) => key.startsWith('parasite')), isFalse);
+      // Main exports symbiont columns for every taxon group; fossils leave
+      // them blank.
+      expect(
+        record.entries
+            .where((entry) => entry.key.startsWith('symbiont'))
+            .every((entry) => entry.value.isEmpty),
+        isTrue,
+      );
       expect(await database.select(database.mammalAttribute).get(), isEmpty);
       final allTaxa = await exportRecord(tester, SpecimenRecordType.allTaxa);
       expect(allTaxa['measurement::fossilType'], 'Body fossil');
@@ -165,7 +172,7 @@ void main() {
           database.specimen,
         )..where((row) => row.uuid.equals(uuid))).write(
           SpecimenCompanion(
-            taxonGroup: Value(matchRecordTypeToTaxonGroup(recordType)),
+            taxonGroup: Value(taxonGroupsForRecordType(recordType).first),
           ),
         );
         final record = await exportRecord(tester, recordType);

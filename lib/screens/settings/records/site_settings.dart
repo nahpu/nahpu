@@ -45,23 +45,27 @@ class SiteSelectionState extends ConsumerState<SiteSelection> {
             ...catalogFmt.when(
               data: (format) => format == CatalogFmt.paleontology
                   ? [
-                      const ControlledVocabularySetting(
-                        title: 'Continental subtypes',
+                      ControlledVocabularySetting(
+                        title: l10n.recordsSiteContinentalSubtypes,
                         typePrefKey: depositionalContinentalSubtypePrefKey,
                         fmtPrefKey: depositionalContinentalSubtypeFmtPrefKey,
-                        typeName: 'continental subtype',
+                        typeName: l10n.formsVocabContinentalSubtype,
+                        pluralName: l10n.formsVocabContinentalSubtypePlural,
                       ),
-                      const ControlledVocabularySetting(
-                        title: 'Marine subtypes',
+                      ControlledVocabularySetting(
+                        title: l10n.recordsSiteMarineSubtypes,
                         typePrefKey: depositionalMarineSubtypePrefKey,
                         fmtPrefKey: depositionalMarineSubtypeFmtPrefKey,
-                        typeName: 'marine subtype',
+                        typeName: l10n.formsVocabMarineSubtype,
+                        pluralName: l10n.formsVocabMarineSubtypePlural,
                       ),
-                      const ControlledVocabularySetting(
-                        title: 'Standard Preservation types',
+                      ControlledVocabularySetting(
+                        title: l10n.recordsSiteStandardPreservationTypes,
                         typePrefKey: standardPreservationTypePrefKey,
                         fmtPrefKey: standardPreservationTypeFmtPrefKey,
-                        typeName: 'standard preservation type',
+                        typeName: l10n.formsVocabStandardPreservationType,
+                        pluralName:
+                            l10n.formsVocabStandardPreservationTypePlural,
                       ),
                     ]
                   : const <Widget>[],

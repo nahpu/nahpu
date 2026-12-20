@@ -21,8 +21,13 @@ void main() {
     expect(symbiontAssociationStatuses, {1: 'Confirmed', 0: 'Suspected'});
   });
 
-  test('symbionts support every catalog format', () {
-    expect(symbiontCatalogFormats, CatalogFmt.values.toSet());
+  test('symbionts support every living-taxa catalog format', () {
+    // Fossils have no symbionts.
+    expect(
+      symbiontCatalogFormats,
+      CatalogFmt.values.toSet()..remove(CatalogFmt.paleontology),
+    );
+    expect(supportsSymbionts(CatalogFmt.paleontology), isFalse);
     expect(supportsSymbionts(CatalogFmt.mammalogy), isTrue);
     expect(supportsSymbionts(CatalogFmt.ornithology), isTrue);
     expect(supportsSymbionts(CatalogFmt.herpetology), isTrue);

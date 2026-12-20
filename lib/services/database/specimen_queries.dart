@@ -926,6 +926,52 @@ class FossilSpecimenQuery extends DatabaseAccessor<Database>
   }
 }
 
+/// Dated preparation steps of a specimen, oldest first.
+class PreparationHistoryQuery extends DatabaseAccessor<Database>
+    with _$SpecimenQueryMixin {
+  PreparationHistoryQuery(super.db);
+
+  Future<List<PreparationHistoryData>> getBySpecimenUuid(String specimenUuid) {
+    return (select(preparationHistory)
+          ..where((row) => row.specimenUuid.equals(specimenUuid))
+          ..orderBy([
+            (row) => OrderingTerm.asc(row.preparationDate),
+            (row) => OrderingTerm.asc(row.id),
+          ]))
+        .get();
+  }
+
+  Future<int> insertEntry(PreparationHistoryCompanion entry) {
+    return into(preparationHistory).insert(entry);
+  }
+
+  Future<void> updateEntry(int id, PreparationHistoryCompanion entry) {
+    return (update(
+      preparationHistory,
+    )..where((row) => row.id.equals(id))).write(entry);
+  }
+
+  Future<void> deleteEntry(int id) {
+    return (delete(preparationHistory)..where((row) => row.id.equals(id))).go();
+  }
+
+  Future<void> deleteBySpecimenUuid(String specimenUuid) {
+    return (delete(
+      preparationHistory,
+    )..where((row) => row.specimenUuid.equals(specimenUuid))).go();
+  }
+
+  Future<List<String>> getDistinctMethods() async {
+    final query = selectOnly(preparationHistory, distinct: true)
+      ..addColumns([preparationHistory.preparationMethod])
+      ..where(preparationHistory.preparationMethod.isNotNull());
+    final rows = await query.get();
+    return rows
+        .map((row) => row.read(preparationHistory.preparationMethod)!)
+        .toList();
+  }
+}
+
 class SpecimenPartQuery extends DatabaseAccessor<Database>
     with _$SpecimenQueryMixin {
   SpecimenPartQuery(super.db);

@@ -49,6 +49,7 @@ class _MigrationCoordinator {
       23: (m) => _Version24Migration(db).upgrade(m),
       24: (m) => _Version25Migration(db).upgrade(m),
       25: (m) => _Version26Migration(db).upgrade(m),
+      26: (m) => _Version27Migration(db).upgrade(m),
     };
     while (currentVersion < to) {
       final step = releaseSteps[currentVersion];
@@ -63,6 +64,35 @@ class _MigrationCoordinator {
     }
   }
 }
+
+/// Adds `preparationHistory`, the dated preparation steps of a specimen.
+class _Version27Migration {
+  const _Version27Migration(this.db);
+
+  final Database db;
+
+  Future<void> upgrade(Migrator migrator) async {
+    // Raw SQL so later schema changes to the generated table do not change
+    // what this step creates. `IF NOT EXISTS` lets an interrupted attempt rerun.
+    await db.customStatement(_v27PreparationHistoryTable);
+    await db.customStatement(_v27PreparationHistorySpecimenIdx);
+    await db._requireTable('preparationHistory');
+  }
+}
+
+const String _v27PreparationHistoryTable = '''
+CREATE TABLE IF NOT EXISTS preparationHistory (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  specimenUuid TEXT NOT NULL,
+  preparationDate TEXT,
+  preparationMethod TEXT,
+  preparationNotes TEXT,
+  FOREIGN KEY(specimenUuid) REFERENCES specimen(uuid) ON DELETE CASCADE
+)''';
+
+const String _v27PreparationHistorySpecimenIdx = '''
+CREATE INDEX IF NOT EXISTS preparation_history_specimen_idx
+ON preparationHistory(specimenUuid)''';
 
 class _Version26Migration {
   const _Version26Migration(this.db);

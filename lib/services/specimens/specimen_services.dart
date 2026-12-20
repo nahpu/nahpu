@@ -678,6 +678,7 @@ class SpecimenServices extends AppServices {
         break;
     }
     await SpecimenIndividualQuery(dbAccess).deleteIndividuals(specimenUuid);
+    await PreparationHistoryQuery(dbAccess).deleteBySpecimenUuid(specimenUuid);
     await SpecimenQuery(dbAccess).deleteAllSpecimenMedias(specimenUuid);
     await SpecimenQuery(dbAccess).deleteSpecimen(specimenUuid);
     invalidateSpecimenList();
@@ -716,6 +717,9 @@ class SpecimenServices extends AppServices {
           break;
       }
       await SpecimenIndividualQuery(dbAccess).deleteIndividuals(specimen.uuid);
+      await PreparationHistoryQuery(
+        dbAccess,
+      ).deleteBySpecimenUuid(specimen.uuid);
     }
     await SpecimenQuery(dbAccess).deleteAllSpecimens(projectUuid);
     invalidateSpecimenList();

@@ -1106,6 +1106,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordsSiteDatums => 'Datum';
 
   @override
+  String get recordsSiteContinentalSubtypes => 'Subtipe Kontinental';
+
+  @override
+  String get recordsSiteMarineSubtypes => 'Subtipe Laut';
+
+  @override
+  String get recordsSiteStandardPreservationTypes => 'Tipe Preservasi Standar';
+
+  @override
   String get recordsSiteGeographyFields => 'Bidang geografi';
 
   @override
@@ -3412,6 +3421,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get formsVocabCollectionMethodPlural => 'metode koleksi';
 
   @override
+  String get formsVocabContinentalSubtype => 'subtipe kontinental';
+
+  @override
+  String get formsVocabContinentalSubtypePlural => 'subtipe kontinental';
+
+  @override
+  String get formsVocabMarineSubtype => 'subtipe laut';
+
+  @override
+  String get formsVocabMarineSubtypePlural => 'subtipe laut';
+
+  @override
+  String get formsVocabStandardPreservationType => 'tipe preservasi standar';
+
+  @override
+  String get formsVocabStandardPreservationTypePlural =>
+      'tipe preservasi standar';
+
+  @override
   String get formsVocabPersonnelRole => 'peran personel';
 
   @override
@@ -4962,6 +4990,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get labelCatalogFormatIchthyology => 'Iktiologi';
 
   @override
+  String get labelCatalogFormatPaleontology => 'Paleontologi';
+
+  @override
   String get labelSpecimenRecordTypeAllTaxa => 'Semua takson';
 
   @override
@@ -4978,6 +5009,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get labelSpecimenRecordTypeFishes => 'Ikan';
+
+  @override
+  String get labelSpecimenRecordTypeFossils => 'Fosil';
 
   @override
   String get labelProjectToolCategoryUtilities => 'Utilitas';
@@ -13206,4 +13240,59 @@ class AppLocalizationsId extends AppLocalizations {
   String sharedRecordSiteOtherProject(String code) {
     return 'Lokasi $code milik proyek lain.';
   }
+
+  @override
+  String get recordsSpecimenPreparationHistoryMethods =>
+      'Metode Riwayat Preparasi';
+
+  @override
+  String get specimenPreparationHistory => 'Riwayat Preparasi';
+
+  @override
+  String get specimenPreparationHistoryEmpty => 'Belum ada langkah preparasi';
+
+  @override
+  String get specimenPreparationHistoryAddStep => 'Tambah langkah';
+
+  @override
+  String get specimenPreparationStepAddTitle => 'Tambah Langkah Preparasi';
+
+  @override
+  String get specimenPreparationStepEditTitle => 'Ubah Langkah Preparasi';
+
+  @override
+  String get specimenPreparationStep => 'Langkah preparasi';
+
+  @override
+  String get specimenPreparationDate => 'Tanggal preparasi';
+
+  @override
+  String get specimenPreparationDateHint => 'Masukkan tanggal';
+
+  @override
+  String get specimenPreparationMethod => 'Metode preparasi';
+
+  @override
+  String get specimenPreparationMethodHint => 'Pilih metode preparasi';
+
+  @override
+  String get specimenPreparationNotes => 'Catatan preparasi';
+
+  @override
+  String get specimenPreparationNotesHint =>
+      'Masukkan catatan tentang langkah preparasi';
+
+  @override
+  String get specimenPreparationUnknownMethod => 'Metode tidak diketahui';
+
+  @override
+  String get specimenPreparationDeleteTitle => 'Hapus langkah preparasi?';
+
+  @override
+  String get specimenPreparationDeletePrompt =>
+      'Langkah preparasi ini akan dihapus permanen.';
+
+  @override
+  String get specimenPreparationLoadError =>
+      'Riwayat preparasi tidak dapat dimuat.';
 }

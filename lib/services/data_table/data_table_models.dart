@@ -110,6 +110,7 @@ extension DataTableSpecimenRecordTypeLabel on SpecimenRecordType {
     SpecimenRecordType.herpetofauna => 'Herpetofauna',
     SpecimenRecordType.invertebrates => 'Invertebrates',
     SpecimenRecordType.fishes => 'Fishes',
+    SpecimenRecordType.fossils => 'Fossils',
   };
 }
 
@@ -122,6 +123,7 @@ CatalogFmt? dataTableCatalogFmt(SpecimenRecordType type) => switch (type) {
   SpecimenRecordType.herpetofauna => CatalogFmt.herpetology,
   SpecimenRecordType.invertebrates => CatalogFmt.invertebrateZoology,
   SpecimenRecordType.fishes => CatalogFmt.ichthyology,
+  SpecimenRecordType.fossils => CatalogFmt.paleontology,
 };
 
 /// Fields shown in italics, such as names that make up a scientific name.

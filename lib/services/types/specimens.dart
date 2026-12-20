@@ -268,6 +268,7 @@ const List<String> defaultTreatment = [
   'DMSO',
 ];
 
+/// Default methods for the paleontology preparation history vocabulary.
 const List<String> defaultPreparationMethod = ['Gluing', 'Etching', 'Cutting'];
 
 const List<String> priorityType = [

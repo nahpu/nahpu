@@ -72,7 +72,7 @@ void main() {
         ),
       );
 
-  testWidgets('fossil lifecycle owns only native attributes and no parasites', (
+  testWidgets('fossil lifecycle owns only native attributes and no symbionts', (
     tester,
   ) async {
     await pumpForm(tester, const SizedBox.shrink());
@@ -82,7 +82,7 @@ void main() {
     expect(fossil, isNotNull);
     expect(fossil!.weightUnit, 'g');
     expect(await database.select(database.mammalAttribute).get(), isEmpty);
-    expect(await database.select(database.parasiteDetection).get(), isEmpty);
+    expect(await database.select(database.symbiontDetection).get(), isEmpty);
     await service.updateFossilAttribute(
       uuid,
       const FossilAttributeCompanion(
@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Adult'), findsOneWidget);
     expect(find.byType(WeightField), findsOneWidget);
     expect(find.byType(SpecimenSexDropdown), findsOneWidget);
-    expect(find.byType(ParasiteDetectionForm), findsNothing);
+    expect(find.byType(SymbiontDetectionForm), findsNothing);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Ontogenetic stage'),
       'Juvenile',

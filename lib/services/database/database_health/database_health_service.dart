@@ -169,6 +169,7 @@ class DatabaseHealthService extends AppServices {
     'symbiont': {'specimenUuid'},
     'specimenPart': {'specimenUuid'},
     'specimenIndividual': {'specimenUuid'},
+    'preparationHistory': {'specimenUuid'},
     'specimenPartIndividual': {'partID', 'individualID'},
     'symbiontIndividual': {'symbiontID', 'individualID'},
     'customFieldDefinition': {'projectUuid'},

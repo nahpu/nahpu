@@ -167,6 +167,9 @@ class _PartialAttemptDetector {
       added: ['symbiont.', 'customFieldValue.symbiontId'],
       rerunnable: true,
     ),
+    // No footprint from v27 on: those steps always run in one transaction,
+    // so no attempt leaves them half applied. Recording one would let the
+    // detector skip the v26 checks for a file an old release left behind.
   };
 
   /// Returns the version to run the steps from: [from] for a file no attempt

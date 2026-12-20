@@ -575,6 +575,13 @@ void main() {
           ontogeneticStage: Value('Juvenile'),
         ),
       );
+      await PreparationHistoryQuery(database).insertEntry(
+        PreparationHistoryCompanion.insert(
+          specimenUuid: 'fossil',
+          preparationDate: const Value('2026-11-02'),
+          preparationMethod: const Value('Gluing'),
+        ),
+      );
 
       final payload = await tester.runAsync(service.buildExport);
 
@@ -591,6 +598,10 @@ void main() {
         payload.rows('fossilAttribute').single['fossilType'],
         'Body fossil',
       );
+      final history = payload.rows('preparationHistory').single;
+      expect(history['specimenUuid'], 'fossil');
+      expect(history['preparationMethod'], 'Gluing');
+      expect(history['preparationDate'], '2026-11-02');
     });
 
     testWidgets('omits media whose file is missing from disk', (tester) async {
@@ -1071,6 +1082,15 @@ void main() {
               'specimenDescription': 'Trackway',
             },
           ],
+          'preparationHistory': [
+            {
+              'id': 41,
+              'specimenUuid': 'shared-specimen',
+              'preparationDate': '2026-10-01',
+              'preparationMethod': 'Etching',
+              'preparationNotes': 'Acetic acid bath',
+            },
+          ],
         },
       );
       final plan = await service.planImport(
@@ -1130,6 +1150,12 @@ void main() {
       expect(fossil.specimenUuid, imported.uuid);
       expect(fossil.fossilType, 'Trace fossil');
       expect(fossil.specimenDescription, 'Trackway');
+      final history = await database
+          .select(database.preparationHistory)
+          .getSingle();
+      expect(history.specimenUuid, imported.uuid);
+      expect(history.preparationMethod, 'Etching');
+      expect(history.preparationNotes, 'Acetic acid bath');
     });
 
     testWidgets('matches events on site, start date, and suffix', (

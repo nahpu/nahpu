@@ -1128,6 +1128,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordsSiteDatums => 'Datums';
 
   @override
+  String get recordsSiteContinentalSubtypes => 'Subtipos continentales';
+
+  @override
+  String get recordsSiteMarineSubtypes => 'Subtipos marinos';
+
+  @override
+  String get recordsSiteStandardPreservationTypes =>
+      'Tipos de preservación estándar';
+
+  @override
   String get recordsSiteGeographyFields => 'Campos geográficos';
 
   @override
@@ -3491,6 +3501,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get formsVocabCollectionMethodPlural => 'métodos de recolección';
 
   @override
+  String get formsVocabContinentalSubtype => 'subtipo continental';
+
+  @override
+  String get formsVocabContinentalSubtypePlural => 'subtipos continentales';
+
+  @override
+  String get formsVocabMarineSubtype => 'subtipo marino';
+
+  @override
+  String get formsVocabMarineSubtypePlural => 'subtipos marinos';
+
+  @override
+  String get formsVocabStandardPreservationType =>
+      'tipo de preservación estándar';
+
+  @override
+  String get formsVocabStandardPreservationTypePlural =>
+      'tipos de preservación estándar';
+
+  @override
   String get formsVocabPersonnelRole => 'función del personal';
 
   @override
@@ -5077,6 +5107,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelCatalogFormatIchthyology => 'Ictiología';
 
   @override
+  String get labelCatalogFormatPaleontology => 'Paleontología';
+
+  @override
   String get labelSpecimenRecordTypeAllTaxa => 'Todos los taxones';
 
   @override
@@ -5093,6 +5126,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get labelSpecimenRecordTypeFishes => 'Peces';
+
+  @override
+  String get labelSpecimenRecordTypeFossils => 'Fósiles';
 
   @override
   String get labelProjectToolCategoryUtilities => 'Utilidades';
@@ -13521,4 +13557,61 @@ class AppLocalizationsEs extends AppLocalizations {
   String sharedRecordSiteOtherProject(String code) {
     return 'El sitio $code pertenece a otro proyecto.';
   }
+
+  @override
+  String get recordsSpecimenPreparationHistoryMethods =>
+      'Métodos del historial de preparación';
+
+  @override
+  String get specimenPreparationHistory => 'Historial de preparación';
+
+  @override
+  String get specimenPreparationHistoryEmpty =>
+      'Aún no hay pasos de preparación';
+
+  @override
+  String get specimenPreparationHistoryAddStep => 'Agregar paso';
+
+  @override
+  String get specimenPreparationStepAddTitle => 'Agregar paso de preparación';
+
+  @override
+  String get specimenPreparationStepEditTitle => 'Editar paso de preparación';
+
+  @override
+  String get specimenPreparationStep => 'Paso de preparación';
+
+  @override
+  String get specimenPreparationDate => 'Fecha de preparación';
+
+  @override
+  String get specimenPreparationDateHint => 'Ingrese la fecha';
+
+  @override
+  String get specimenPreparationMethod => 'Método de preparación';
+
+  @override
+  String get specimenPreparationMethodHint => 'Elija un método de preparación';
+
+  @override
+  String get specimenPreparationNotes => 'Notas de preparación';
+
+  @override
+  String get specimenPreparationNotesHint =>
+      'Ingrese notas sobre el paso de preparación';
+
+  @override
+  String get specimenPreparationUnknownMethod => 'Método desconocido';
+
+  @override
+  String get specimenPreparationDeleteTitle =>
+      '¿Eliminar el paso de preparación?';
+
+  @override
+  String get specimenPreparationDeletePrompt =>
+      'Este paso de preparación se eliminará de forma permanente.';
+
+  @override
+  String get specimenPreparationLoadError =>
+      'No se pudo cargar el historial de preparación.';
 }

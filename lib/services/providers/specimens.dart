@@ -49,6 +49,14 @@ final fossilAttributeProvider = FutureProvider.autoDispose
       ).getByUuid(specimenUuid);
     });
 
+/// The dated preparation steps of a specimen, oldest first.
+final preparationHistoryProvider = FutureProvider.autoDispose
+    .family<List<PreparationHistoryData>, String>((ref, specimenUuid) {
+      return PreparationHistoryQuery(
+        ref.watch(databaseProvider),
+      ).getBySpecimenUuid(specimenUuid);
+    });
+
 final partBySpecimenProvider = FutureProvider.family
     .autoDispose<List<SpecimenPartData>, String>(
       (ref, specimenUuid) => SpecimenPartQuery(

@@ -1,13 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nahpu/services/types/controllers.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nahpu/services/types/specimens.dart';
 import 'package:nahpu/screens/shared/actions/buttons.dart';
 import 'package:nahpu/screens/shared/forms/fields.dart';
 import 'package:nahpu/screens/shared/forms/forms.dart';
 import 'package:nahpu/screens/shared/layout/layout.dart';
+import 'package:nahpu/services/common/utility_services.dart';
+import 'package:nahpu/services/database/database.dart';
+import 'package:nahpu/services/localization/l10n.dart';
+import 'package:nahpu/services/providers/settings.dart';
+import 'package:nahpu/services/providers/specimens.dart';
+import 'package:nahpu/services/settings/controlled_vocabulary_services.dart';
+import 'package:nahpu/services/specimens/preparation_history_services.dart';
+import 'package:nahpu/services/types/controllers.dart';
+import 'package:nahpu/styles/design_tokens.dart';
 
-class PreparationHistoryFields extends ConsumerStatefulWidget {
+/// Tallest the entry list grows before it scrolls inside the card.
+const double _maxHistoryListHeight = 254;
+
+/// The dated preparation steps of a specimen, stored in `preparationHistory`.
+class PreparationHistoryFields extends ConsumerWidget {
   const PreparationHistoryFields({
     super.key,
     required this.specimenUuid,
@@ -18,179 +29,302 @@ class PreparationHistoryFields extends ConsumerStatefulWidget {
   final String specimenUuid;
 
   @override
-  PreparationHistoryFieldsState createState() =>
-      PreparationHistoryFieldsState();
-}
-
-class PreparationHistoryFieldsState
-    extends ConsumerState<PreparationHistoryFields> {
-  final List<PreparationHistoryCtrModel> _prepHistoryEntries = [];
-  @override
-  void dispose() {
-    for (final ctr in _prepHistoryEntries) {
-      ctr.dispose();
-    }
-    super.dispose();
-  }
-
-  void _addEntry(PreparationHistoryCtrModel ctr) {
-    setState(() {
-      _prepHistoryEntries.add(ctr);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    ScrollController scrollController = ScrollController();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = ref.watch(preparationHistoryProvider(specimenUuid));
     return FormCard(
-      title: 'Preparation History',
-      child: SizedBox(
-        height: 254,
-        child: _prepHistoryEntries.isEmpty
-            ? EmptyPreparationHistory(onEntryAdded: _addEntry)
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: CommonScrollbar(
-                      scrollController: scrollController,
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        controller: scrollController,
-                        itemCount: _prepHistoryEntries.length,
-                        itemBuilder: (context, index) {
-                          return PreparationHistoryTile(
-                            prepHistoryCtr: _prepHistoryEntries[index],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  AddPreparationHistoryButton(onEntryAdded: _addEntry),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class EmptyPreparationHistory extends StatelessWidget {
-  const EmptyPreparationHistory({super.key, required this.onEntryAdded});
-
-  final ValueChanged<PreparationHistoryCtrModel> onEntryAdded;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text('No history entry added'),
-        const SizedBox(height: 8),
-        AddPreparationHistoryButton(onEntryAdded: onEntryAdded),
-      ],
-    );
-  }
-}
-
-class NewPreparationHistory extends ConsumerStatefulWidget {
-  const NewPreparationHistory({super.key, required this.onEntryAdded});
-
-  final ValueChanged<PreparationHistoryCtrModel> onEntryAdded;
-
-  @override
-  NewPreparationHistoryState createState() => NewPreparationHistoryState();
-}
-
-class NewPreparationHistoryState extends ConsumerState<NewPreparationHistory> {
-  final _prepHistoryCtr = PreparationHistoryCtrModel.empty();
-  bool _isSaved = false;
-
-  @override
-  void dispose() {
-    if (!_isSaved) _prepHistoryCtr.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Entry'),
-        automaticallyImplyLeading: false,
-      ),
-      body: Center(
-        child: ScrollableConstrainedLayout(
-          child: Column(
-            children: [
-              FormSection(
-                title: 'Preparation step',
-                child: Column(
-                  children: [
-                    PreparationDate(prepHistoryCtr: _prepHistoryCtr),
-                    PreparationMethodField(prepHistoryCtr: _prepHistoryCtr),
-                    PreparationNoteField(prepHistoryCtr: _prepHistoryCtr),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              FormButton(
-                isEditing: false,
-                onSubmitted: () {
-                  _isSaved = true;
-                  widget.onEntryAdded(_prepHistoryCtr);
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
+      title: context.l10n.specimenPreparationHistory,
+      child: entries.when(
+        data: (data) => data.isEmpty
+            ? EmptyPreparationHistory(specimenUuid: specimenUuid)
+            : PreparationHistoryList(specimenUuid: specimenUuid, entries: data),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(NahpuSpacing.lg),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (_, _) => Padding(
+          padding: const EdgeInsets.all(NahpuSpacing.lg),
+          child: Text(context.l10n.specimenPreparationLoadError),
         ),
       ),
     );
   }
 }
 
-class PreparationMethodField extends ConsumerWidget {
+class PreparationHistoryList extends StatefulWidget {
+  const PreparationHistoryList({
+    super.key,
+    required this.specimenUuid,
+    required this.entries,
+  });
+
+  final String specimenUuid;
+  final List<PreparationHistoryData> entries;
+
+  @override
+  State<PreparationHistoryList> createState() => _PreparationHistoryListState();
+}
+
+class _PreparationHistoryListState extends State<PreparationHistoryList> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: _maxHistoryListHeight),
+          // The card paints a tinted box; a transparent Material keeps the
+          // tiles' ink above it.
+          child: Material(
+            type: MaterialType.transparency,
+            child: CommonScrollbar(
+              scrollController: _scrollController,
+              child: ListView.builder(
+                shrinkWrap: true,
+                controller: _scrollController,
+                itemCount: widget.entries.length,
+                itemBuilder: (context, index) => PreparationHistoryTile(
+                  specimenUuid: widget.specimenUuid,
+                  entry: widget.entries[index],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: NahpuSpacing.sm),
+        AddPreparationHistoryButton(specimenUuid: widget.specimenUuid),
+        const SizedBox(height: NahpuSpacing.sm),
+      ],
+    );
+  }
+}
+
+class EmptyPreparationHistory extends StatelessWidget {
+  const EmptyPreparationHistory({super.key, required this.specimenUuid});
+
+  final String specimenUuid;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: NahpuSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            context.l10n.specimenPreparationHistoryEmpty,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: NahpuSpacing.sm),
+          AddPreparationHistoryButton(specimenUuid: specimenUuid),
+        ],
+      ),
+    );
+  }
+}
+
+/// Adds a preparation step, or edits [entry] when it is set.
+class PreparationHistoryForm extends ConsumerStatefulWidget {
+  const PreparationHistoryForm({
+    super.key,
+    required this.specimenUuid,
+    this.entry,
+  });
+
+  final String specimenUuid;
+  final PreparationHistoryData? entry;
+
+  @override
+  PreparationHistoryFormState createState() => PreparationHistoryFormState();
+}
+
+class PreparationHistoryFormState
+    extends ConsumerState<PreparationHistoryForm> {
+  late final PreparationHistoryCtrModel _prepHistoryCtr = widget.entry == null
+      ? PreparationHistoryCtrModel.empty()
+      : PreparationHistoryCtrModel.fromData(widget.entry!);
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _prepHistoryCtr.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isEditing = widget.entry != null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          isEditing
+              ? l10n.specimenPreparationStepEditTitle
+              : l10n.specimenPreparationStepAddTitle,
+        ),
+        automaticallyImplyLeading: false,
+        actions: [
+          if (isEditing)
+            IconButton(
+              tooltip: l10n.commonDelete,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _isSaving ? null : _confirmDelete,
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ScrollableConstrainedLayout(
+            child: Column(
+              children: [
+                FormSection(
+                  title: l10n.specimenPreparationStep,
+                  child: Column(
+                    children: [
+                      PreparationDate(prepHistoryCtr: _prepHistoryCtr),
+                      PreparationMethodField(prepHistoryCtr: _prepHistoryCtr),
+                      PreparationNoteField(prepHistoryCtr: _prepHistoryCtr),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: NahpuSpacing.lg),
+                FormButton(
+                  isEditing: isEditing,
+                  onSubmitted: _isSaving ? null : _save,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    setState(() => _isSaving = true);
+    final services = PreparationHistoryServices(ref: ref);
+    final id = _prepHistoryCtr.id;
+    final date = _prepHistoryCtr.prepDateCtr.date;
+    final method = _prepHistoryCtr.prepMethodCtr;
+    final notes = _prepHistoryCtr.prepNoteCtr.text;
+    try {
+      if (id == null) {
+        await services.addEntry(
+          widget.specimenUuid,
+          date: date,
+          method: method,
+          notes: notes,
+        );
+      } else {
+        await services.updateEntry(
+          widget.specimenUuid,
+          id,
+          date: date,
+          method: method,
+          notes: notes,
+        );
+      }
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
+
+  void _confirmDelete() {
+    final id = _prepHistoryCtr.id;
+    if (id == null) return;
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => DeleteAlerts(
+        title: l10n.specimenPreparationDeleteTitle,
+        deletePrompt: l10n.specimenPreparationDeletePrompt,
+        onDelete: () async {
+          await PreparationHistoryServices(
+            ref: ref,
+          ).deleteEntry(widget.specimenUuid, id);
+          if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+          if (mounted) Navigator.of(context).pop();
+        },
+      ),
+    );
+  }
+}
+
+/// Picks the method from the preparation history vocabulary in settings.
+class PreparationMethodField extends ConsumerStatefulWidget {
   const PreparationMethodField({super.key, required this.prepHistoryCtr});
 
   final PreparationHistoryCtrModel prepHistoryCtr;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PreparationMethodField> createState() =>
+      _PreparationMethodFieldState();
+}
+
+class _PreparationMethodFieldState
+    extends ConsumerState<PreparationMethodField> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final current = widget.prepHistoryCtr.prepMethodCtr;
+    final available =
+        ref
+            .watch(
+              effectiveUserDefinedFieldProvider(
+                preparationHistoryMethodPrefKey,
+              ),
+            )
+            .asData
+            ?.value ??
+        const <String>[];
+    final options = includeCurrentVocabularyValue(available, current);
     return DropdownButtonFormField<String?>(
-      initialValue: prepHistoryCtr.prepMethodCtr,
-      decoration: const InputDecoration(
-        labelText: 'Preparation method',
-        hintText: 'Enter preparation method',
+      key: ValueKey(options.join('\u0000')),
+      isExpanded: true,
+      initialValue: current,
+      decoration: InputDecoration(
+        labelText: l10n.specimenPreparationMethod,
+        hintText: l10n.specimenPreparationMethodHint,
       ),
-      items: defaultPreparationMethod
+      items: options
           .map(
-            (e) => DropdownMenuItem(
-              value: e,
-              child: CommonDropdownText(text: e),
+            (value) => DropdownMenuItem(
+              value: value,
+              child: CommonDropdownText(text: value),
             ),
           )
           .toList(),
       onChanged: (String? newValue) {
-        prepHistoryCtr.prepMethodCtr = newValue;
+        setState(() => widget.prepHistoryCtr.prepMethodCtr = newValue);
       },
     );
   }
 }
 
-class PreparationDate extends ConsumerWidget {
+class PreparationDate extends StatelessWidget {
   const PreparationDate({super.key, required this.prepHistoryCtr});
 
   final PreparationHistoryCtrModel prepHistoryCtr;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return CommonDateField(
-      labelText: 'Preparation date',
-      hintText: 'Enter date',
+      labelText: context.l10n.specimenPreparationDate,
+      hintText: context.l10n.specimenPreparationDateHint,
       controller: prepHistoryCtr.prepDateCtr,
-      initialDate: DateTime.now(),
+      initialDate: prepHistoryCtr.prepDateCtr.dateTime ?? DateTime.now(),
       lastDate: DateTime.now(),
       onTap: () {},
       onClear: () {},
@@ -198,53 +332,65 @@ class PreparationDate extends ConsumerWidget {
   }
 }
 
-class PreparationNoteField extends ConsumerWidget {
+class PreparationNoteField extends StatelessWidget {
   const PreparationNoteField({super.key, required this.prepHistoryCtr});
 
   final PreparationHistoryCtrModel prepHistoryCtr;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return CommonTextField(
       controller: prepHistoryCtr.prepNoteCtr,
       maxLines: 2,
-      labelText: 'Preparation notes',
-      hintText: 'Enter notes on the preparation step',
+      labelText: context.l10n.specimenPreparationNotes,
+      hintText: context.l10n.specimenPreparationNotesHint,
       isLastField: true,
     );
   }
 }
 
 class PreparationHistoryTile extends StatelessWidget {
-  const PreparationHistoryTile({super.key, required this.prepHistoryCtr});
+  const PreparationHistoryTile({
+    super.key,
+    required this.specimenUuid,
+    required this.entry,
+  });
 
-  final PreparationHistoryCtrModel prepHistoryCtr;
+  final String specimenUuid;
+  final PreparationHistoryData entry;
 
   @override
   Widget build(BuildContext context) {
-    final prepNote = prepHistoryCtr.prepNoteCtr.text;
+    final notes = entry.preparationNotes ?? '';
+    final dateText = dateStdToDateDisplay(entry.preparationDate) ?? '';
     return ListTile(
-      title: Text(prepHistoryCtr.prepMethodCtr ?? 'Unknown method'),
-      subtitle: Text(prepHistoryCtr.prepDateCtr.text),
-      trailing: prepNote.isEmpty
-          ? null
-          : ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(
-                prepNote,
-                maxLines: 2,
-                textAlign: TextAlign.end,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+      title: Text(
+        entry.preparationMethod ??
+            context.l10n.specimenPreparationUnknownMethod,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        [dateText, notes].where((value) => value.isNotEmpty).join(' · '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              PreparationHistoryForm(specimenUuid: specimenUuid, entry: entry),
+        ),
+      ),
     );
   }
 }
 
 class AddPreparationHistoryButton extends StatelessWidget {
-  const AddPreparationHistoryButton({super.key, required this.onEntryAdded});
+  const AddPreparationHistoryButton({super.key, required this.specimenUuid});
 
-  final ValueChanged<PreparationHistoryCtrModel> onEntryAdded;
+  final String specimenUuid;
 
   @override
   Widget build(BuildContext context) {
@@ -252,13 +398,12 @@ class AddPreparationHistoryButton extends StatelessWidget {
       onPressed: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) =>
-                NewPreparationHistory(onEntryAdded: onEntryAdded),
+          MaterialPageRoute<void>(
+            builder: (_) => PreparationHistoryForm(specimenUuid: specimenUuid),
           ),
         );
       },
-      label: 'Add entry',
+      label: context.l10n.specimenPreparationHistoryAddStep,
       icon: Icons.add,
     );
   }

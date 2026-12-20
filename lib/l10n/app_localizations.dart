@@ -1849,6 +1849,24 @@ abstract class AppLocalizations {
   /// **'Datums'**
   String get recordsSiteDatums;
 
+  /// No description provided for @recordsSiteContinentalSubtypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Continental Subtypes'**
+  String get recordsSiteContinentalSubtypes;
+
+  /// No description provided for @recordsSiteMarineSubtypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Marine Subtypes'**
+  String get recordsSiteMarineSubtypes;
+
+  /// No description provided for @recordsSiteStandardPreservationTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Preservation Types'**
+  String get recordsSiteStandardPreservationTypes;
+
   /// No description provided for @recordsSiteGeographyFields.
   ///
   /// In en, this message translates to:
@@ -5563,6 +5581,42 @@ abstract class AppLocalizations {
   /// **'collection methods'**
   String get formsVocabCollectionMethodPlural;
 
+  /// Singular controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'continental subtype'**
+  String get formsVocabContinentalSubtype;
+
+  /// Plural controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'continental subtypes'**
+  String get formsVocabContinentalSubtypePlural;
+
+  /// Singular controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'marine subtype'**
+  String get formsVocabMarineSubtype;
+
+  /// Plural controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'marine subtypes'**
+  String get formsVocabMarineSubtypePlural;
+
+  /// Singular controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'standard preservation type'**
+  String get formsVocabStandardPreservationType;
+
+  /// Plural controlled-vocabulary noun used mid-sentence (lowercase).
+  ///
+  /// In en, this message translates to:
+  /// **'standard preservation types'**
+  String get formsVocabStandardPreservationTypePlural;
+
   /// Singular controlled-vocabulary noun used mid-sentence (lowercase), e.g. in 'Add {type}'.
   ///
   /// In en, this message translates to:
@@ -7977,6 +8031,12 @@ abstract class AppLocalizations {
   /// **'Ichthyology'**
   String get labelCatalogFormatIchthyology;
 
+  /// Catalog format (taxon discipline).
+  ///
+  /// In en, this message translates to:
+  /// **'Paleontology'**
+  String get labelCatalogFormatPaleontology;
+
   /// Taxon group filter for specimen records.
   ///
   /// In en, this message translates to:
@@ -8012,6 +8072,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fishes'**
   String get labelSpecimenRecordTypeFishes;
+
+  /// Taxon group filter for specimen records.
+  ///
+  /// In en, this message translates to:
+  /// **'Fossils'**
+  String get labelSpecimenRecordTypeFossils;
 
   /// Group of project dashboard tools.
   ///
@@ -21798,6 +21864,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Site {code} belongs to another project.'**
   String sharedRecordSiteOtherProject(String code);
+
+  /// Settings title for the preparation history method vocabulary.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation History Methods'**
+  String get recordsSpecimenPreparationHistoryMethods;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation History'**
+  String get specimenPreparationHistory;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'No preparation steps yet'**
+  String get specimenPreparationHistoryEmpty;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get specimenPreparationHistoryAddStep;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Preparation Step'**
+  String get specimenPreparationStepAddTitle;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Preparation Step'**
+  String get specimenPreparationStepEditTitle;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation step'**
+  String get specimenPreparationStep;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation date'**
+  String get specimenPreparationDate;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter date'**
+  String get specimenPreparationDateHint;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation method'**
+  String get specimenPreparationMethod;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a preparation method'**
+  String get specimenPreparationMethodHint;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation notes'**
+  String get specimenPreparationNotes;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter notes on the preparation step'**
+  String get specimenPreparationNotesHint;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown method'**
+  String get specimenPreparationUnknownMethod;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete preparation step?'**
+  String get specimenPreparationDeleteTitle;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'This preparation step will be permanently deleted.'**
+  String get specimenPreparationDeletePrompt;
+
+  /// Paleontology specimen preparation history card.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the preparation history.'**
+  String get specimenPreparationLoadError;
 }
 
 class _AppLocalizationsDelegate
