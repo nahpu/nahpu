@@ -14,6 +14,10 @@ void main() {
       decimalLatitude: 12.3,
       decimalLongitude: -45.6,
       elevationInMeter: 78,
+      endDecimalLatitude: 12.4,
+      endDecimalLongitude: -45.5,
+      minimumDepthInMeters: 5,
+      maximumDepthInMeters: 40,
       datum: 'WGS84',
       uncertaintyInMeters: 4,
       gpsUnit: 'GPS 1',
@@ -26,6 +30,54 @@ void main() {
     );
 
     expect(decoded.toJson(), coordinate.toJson());
+    expect(decoded.endDecimalLatitude, 12.4);
+    expect(decoded.endDecimalLongitude, -45.5);
+    expect(decoded.minimumDepthInMeters, 5);
+    expect(decoded.maximumDepthInMeters, 40);
+  });
+
+  test('coordinate QR without aquatic fields still decodes', () {
+    final decoded = CoordinateExchangeService.decodeQr(
+      '{"nahpu_coordinate":1,"data":{"id":1,"nameId":"Camp",'
+      '"decimalLatitude":1.5,"decimalLongitude":2.5}}',
+    );
+
+    expect(decoded.endDecimalLatitude, isNull);
+    expect(decoded.minimumDepthInMeters, isNull);
+  });
+
+  test('coordinate QR rejects an incomplete or invalid end position', () {
+    for (final end in [
+      '"endDecimalLatitude":12.4',
+      '"endDecimalLongitude":-45.5',
+      '"endDecimalLatitude":95.0,"endDecimalLongitude":-45.5',
+    ]) {
+      expect(
+        () => CoordinateExchangeService.decodeQr(
+          '{"nahpu_coordinate":1,"data":{"id":1,'
+          '"decimalLatitude":12.3,"decimalLongitude":-45.6,$end}}',
+        ),
+        throwsFormatException,
+        reason: end,
+      );
+    }
+  });
+
+  test('coordinate QR rejects an invalid depth range', () {
+    for (final depth in [
+      '"minimumDepthInMeters":40.0,"maximumDepthInMeters":5.0',
+      '"minimumDepthInMeters":-1.0',
+      '"maximumDepthInMeters":-3.0',
+    ]) {
+      expect(
+        () => CoordinateExchangeService.decodeQr(
+          '{"nahpu_coordinate":1,"data":{"id":1,'
+          '"decimalLatitude":12.3,"decimalLongitude":-45.6,$depth}}',
+        ),
+        throwsFormatException,
+        reason: depth,
+      );
+    }
   });
 
   test('coordinate QR rejects unsupported payload versions', () {

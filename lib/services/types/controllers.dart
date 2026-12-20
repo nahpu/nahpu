@@ -2027,6 +2027,10 @@ class CoordinateCtrModel {
 
   void clearCoordinateInput() {
     _clearStartCoordinateInput();
+    clearEndCoordinateInput();
+  }
+
+  void clearEndCoordinateInput() {
     endLatitudeCtr.clear();
     endLongitudeCtr.clear();
     endUtmCtr.clear();

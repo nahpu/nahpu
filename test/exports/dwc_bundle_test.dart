@@ -315,6 +315,19 @@ void main() {
     );
   });
 
+  testWidgets('bundle columns include the aquatic depth terms', (tester) async {
+    final headers = {
+      for (final column
+          in await tester.runAsync(rust_dwc.dwcBundleColumns) ?? [])
+        column.header,
+    };
+
+    expect(
+      headers,
+      containsAll(['minimumDepthInMeters', 'maximumDepthInMeters']),
+    );
+  });
+
   testWidgets('every planned bundle column is a registered term', (
     tester,
   ) async {

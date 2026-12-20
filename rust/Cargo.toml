@@ -26,10 +26,22 @@ nahpu_dp = "0.4.0"
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 
-# All `nahpu_api` crates resolve from crates.io. To test unpublished `nahpu_api`
-# changes, uncomment the matching entries below. The path is relative to this file,
-# so the checkout must sit beside the Flutter repository as `Rust/nahpu_api`.
+# Temporarily, every `nahpu_api` crate resolves from the `dev` branch of
+# nahpu_api, which carries the aquatic invertebrate (depth) Darwin Core terms not
+# yet on crates.io. Remove these git entries once the crates are published.
 [patch.crates-io]
+nahpu_archive = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_configs = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_db = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_dp = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_dwc = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_export = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_gis = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+nahpu_images = { git = "https://github.com/nahpu/nahpu_api", branch = "dev" }
+
+# To test unpublished local `nahpu_api` changes instead, replace the git entries
+# above with the matching entries below. The path is relative to this file, so
+# the checkout must sit beside the Flutter repository as `Rust/nahpu_api`.
 # nahpu_archive = { path = "../../../Rust/nahpu_api/crates/nahpu_archive" }
 # nahpu_configs = { path = "../../../Rust/nahpu_api/crates/nahpu_configs" }
 # nahpu_db = { path = "../../../Rust/nahpu_api/crates/nahpu_db" }

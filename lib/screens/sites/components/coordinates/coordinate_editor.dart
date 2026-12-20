@@ -539,8 +539,19 @@ class _NewCoordinateState extends ConsumerState<NewCoordinate> {
       verbatimCoordinates: coordinate.verbatimCoordinates,
       verbatimCoordinateSystem: coordinate.verbatimCoordinateSystem,
     );
+    // The end position is loaded as decimal degrees; the form converts it to
+    // the active input format through _relocateStoredEnd.
+    widget.coordCtr.clearEndCoordinateInput();
+    widget.coordCtr.endLatitudeCtr.text =
+        coordinate.endDecimalLatitude?.toString() ?? '';
+    widget.coordCtr.endLongitudeCtr.text =
+        coordinate.endDecimalLongitude?.toString() ?? '';
     widget.coordCtr.elevationCtr.text =
         coordinate.elevationInMeter?.toString() ?? '';
+    widget.coordCtr.minimumDepthCtr.text =
+        coordinate.minimumDepthInMeters?.toString() ?? '';
+    widget.coordCtr.maximumDepthCtr.text =
+        coordinate.maximumDepthInMeters?.toString() ?? '';
     widget.coordCtr.datumCtr.text = datum ?? '';
     widget.coordCtr.uncertaintyCtr.text =
         coordinate.uncertaintyInMeters?.toString() ?? '';
@@ -1216,6 +1227,7 @@ class CoordinateFormsState extends ConsumerState<CoordinateForms> {
       _formatSelectionRevision++;
     });
     _coordinateInputChanged();
+    _relocateStoredEnd();
   }
 
   Future<void> _updateGPSDescription() async {

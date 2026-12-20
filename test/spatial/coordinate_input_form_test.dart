@@ -57,6 +57,55 @@ void main() {
     expect(coordinate.endDecimalLongitude, -64.5);
   });
 
+  testWidgets('a scanned DMS coordinate keeps its end position and depth', (
+    tester,
+  ) async {
+    final resources = await _pumpCoordinateForm(
+      tester,
+      catalogFmt: CatalogFmt.aquaticInvertebrates,
+      withFormKey: true,
+      settle: false,
+    );
+    addTearDown(resources.dispose);
+    final controller = resources.controller;
+    // Mirrors how the QR scanner fills the form: the start point in its stored
+    // format, and the end position in decimal degrees.
+    controller.setCoordinateInputData(
+      decimalLatitude: 18.2,
+      decimalLongitude: -64.7,
+      verbatimLatitude: '18° 12\' 0" N',
+      verbatimLongitude: '64° 42\' 0" W',
+      verbatimCoordinates: null,
+      verbatimCoordinateSystem: 'degrees minutes seconds',
+    );
+    controller.endLatitudeCtr.text = '18.4';
+    controller.endLongitudeCtr.text = '-64.5';
+    controller.minimumDepthCtr.text = '5';
+    controller.maximumDepthCtr.text = '40';
+
+    await tester.runAsync(() async {
+      resources.formKey!.currentState!.syncInputFormat();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+
+    expect(controller.endLatitudeAngularCtr.hasInput, isTrue);
+    expect(controller.endLongitudeAngularCtr.hasInput, isTrue);
+    expect(controller.endLatitudeCtr.text, isEmpty);
+
+    await tester.runAsync(() => resources.formKey!.currentState!.submit());
+    await tester.pump();
+
+    final coordinate = await resources.database
+        .select(resources.database.coordinate)
+        .getSingle();
+    expect(coordinate.verbatimCoordinateSystem, 'degrees minutes seconds');
+    expect(coordinate.endDecimalLatitude, closeTo(18.4, 0.00001));
+    expect(coordinate.endDecimalLongitude, closeTo(-64.5, 0.00001));
+    expect(coordinate.minimumDepthInMeters, 5);
+    expect(coordinate.maximumDepthInMeters, 40);
+  });
+
   testWidgets('other catalogs omit the depth range fields', (tester) async {
     final resources = await _pumpCoordinateForm(tester);
     addTearDown(resources.dispose);
@@ -135,8 +184,16 @@ void main() {
     await tester.runAsync(resources.formKey!.currentState!.submit);
     await tester.pumpAndSettle();
 
-    expect(find.text('Select N or S for latitude'), findsOneWidget);
-    expect(find.text('Select E or W for longitude'), findsOneWidget);
+    expect(_inForm('Select N or S for latitude'), findsOneWidget);
+    expect(_inForm('Select E or W for longitude'), findsOneWidget);
+    // The save error repeats the first inline error, without a type prefix.
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text('Select N or S for latitude'),
+      ),
+      findsOneWidget,
+    );
     expect(
       await resources.database.select(resources.database.coordinate).get(),
       isEmpty,
@@ -251,6 +308,11 @@ Finder _fields(String label) => find.byWidgetPredicate(
 );
 
 Finder _field(String label, {int index = 0}) => _fields(label).at(index);
+
+Finder _inForm(String text) => find.descendant(
+  of: find.byType(CoordinateForms),
+  matching: find.text(text),
+);
 
 Future<void> _selectFormat(WidgetTester tester, String label) async {
   await tester.tap(

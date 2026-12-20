@@ -177,7 +177,39 @@ class CoordinateExchangeService extends AppServices {
       coordinate.decimalLatitude,
       coordinate.decimalLongitude,
     );
+    _validateEndPosition(
+      coordinate.endDecimalLatitude,
+      coordinate.endDecimalLongitude,
+    );
+    _validateDepthRange(
+      coordinate.minimumDepthInMeters,
+      coordinate.maximumDepthInMeters,
+    );
     return coordinate;
+  }
+
+  /// An end position is optional, but a QR code must carry both halves of it.
+  static void _validateEndPosition(double? latitude, double? longitude) {
+    if (latitude == null && longitude == null) return;
+    try {
+      _validateCoordinatePair(latitude, longitude);
+    } on FormatException {
+      throw const FormatException(
+        'Coordinate QR code has an incomplete or invalid end position.',
+      );
+    }
+  }
+
+  static void _validateDepthRange(double? minimum, double? maximum) {
+    final depths = [minimum, maximum].whereType<double>();
+    final isValid =
+        depths.every((depth) => depth.isFinite && depth >= 0) &&
+        (minimum == null || maximum == null || minimum <= maximum);
+    if (!isValid) {
+      throw const FormatException(
+        'Coordinate QR code has an invalid depth range.',
+      );
+    }
   }
 
   rust_gis.CoordinateTransferRecord _toTransferRecord(
