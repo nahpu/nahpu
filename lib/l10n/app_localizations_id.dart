@@ -12699,6 +12699,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataTableColumnHeaders => 'Header kolom';
 
   @override
+  String get dataTableHeaderNahpuKeys => 'Kunci NAHPU';
+
+  @override
+  String get dataTableHeaderFieldNames => 'Nama bidang';
+
+  @override
+  String get dataTableHeaderDarwinCore => 'Darwin Core';
+
+  @override
   String get dataTableDwcOnly => 'Hanya kolom yang dipetakan ke Darwin Core';
 
   @override

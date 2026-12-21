@@ -1,5 +1,6 @@
 import 'package:nahpu/l10n/app_localizations.dart';
 import 'package:nahpu/services/common/utility_services.dart';
+import 'package:nahpu/services/data_table/data_table_export.dart';
 import 'package:nahpu/services/data_table/data_table_models.dart';
 import 'package:nahpu/services/import/batch/batch_import_models.dart';
 import 'package:nahpu/services/media/media_gallery_services.dart';
@@ -384,6 +385,14 @@ extension DataTableRecordTypeLocalizedLabel on DataTableRecordType {
     DataTableRecordType.sites => l10n.projectTransferSites,
     DataTableRecordType.events => l10n.projectTransferEvents,
     DataTableRecordType.narrative => l10n.projectBatchNarrative,
+  };
+}
+
+extension DataTableExportHeaderLocalizedLabel on DataTableExportHeader {
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    DataTableExportHeader.nahpuKey => l10n.dataTableHeaderNahpuKeys,
+    DataTableExportHeader.fieldName => l10n.dataTableHeaderFieldNames,
+    DataTableExportHeader.darwinCore => l10n.dataTableHeaderDarwinCore,
   };
 }
 

@@ -239,7 +239,7 @@ class RecordTypeMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isCompact) {
       return Tooltip(
-        message: type.label,
+        message: type.localizedLabel(context.l10n),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () => _showSheet(context),
@@ -274,12 +274,12 @@ class RecordTypeMenu extends StatelessWidget {
               size: NahpuControlSize.iconMedium,
             ),
             onPressed: () => onChanged(value),
-            child: Text(value.label),
+            child: Text(value.localizedLabel(context.l10n)),
           ),
       ],
       builder: (context, controller, _) => DataTableMenuButton(
         icon: const Icon(Icons.table_chart_outlined),
-        label: type.label,
+        label: type.localizedLabel(context.l10n),
         controller: controller,
       ),
     );
@@ -296,7 +296,7 @@ class RecordTypeMenu extends StatelessWidget {
         children: [
           for (final value in DataTableRecordType.values)
             DataTableSearchScopeTile(
-              label: value.label,
+              label: value.localizedLabel(context.l10n),
               isSelected: value == type,
               onTap: () => Navigator.of(context).pop(value),
             ),

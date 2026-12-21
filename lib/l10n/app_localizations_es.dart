@@ -13004,6 +13004,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataTableColumnHeaders => 'Encabezados de columna';
 
   @override
+  String get dataTableHeaderNahpuKeys => 'Claves NAHPU';
+
+  @override
+  String get dataTableHeaderFieldNames => 'Nombres de campo';
+
+  @override
+  String get dataTableHeaderDarwinCore => 'Darwin Core';
+
+  @override
   String get dataTableDwcOnly => 'Solo columnas asignadas a Darwin Core';
 
   @override

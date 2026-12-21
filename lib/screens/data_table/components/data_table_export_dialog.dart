@@ -7,6 +7,7 @@ import 'package:nahpu/screens/shared/layout/panel.dart';
 import 'package:nahpu/services/common/io_services.dart';
 import 'package:nahpu/services/data_table/data_table_export.dart';
 import 'package:nahpu/services/export/export_destination.dart';
+import 'package:nahpu/services/localization/type_labels.dart';
 import 'package:nahpu/services/types/controllers.dart';
 import 'package:nahpu/services/types/export.dart';
 import 'package:nahpu/styles/design_tokens.dart';
@@ -139,7 +140,10 @@ class _DataTableExportDialogState extends State<DataTableExportDialog> {
                 SegmentedButton<DataTableExportHeader>(
                   segments: [
                     for (final value in DataTableExportHeader.values)
-                      ButtonSegment(value: value, label: Text(value.label)),
+                      ButtonSegment(
+                        value: value,
+                        label: Text(value.localizedLabel(context.l10n)),
+                      ),
                   ],
                   selected: {_header},
                   showSelectedIcon: false,

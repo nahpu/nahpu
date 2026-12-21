@@ -21013,6 +21013,24 @@ abstract class AppLocalizations {
   /// **'Column headers'**
   String get dataTableColumnHeaders;
 
+  /// No description provided for @dataTableHeaderNahpuKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'NAHPU keys'**
+  String get dataTableHeaderNahpuKeys;
+
+  /// No description provided for @dataTableHeaderFieldNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Field names'**
+  String get dataTableHeaderFieldNames;
+
+  /// No description provided for @dataTableHeaderDarwinCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Darwin Core'**
+  String get dataTableHeaderDarwinCore;
+
   /// No description provided for @dataTableDwcOnly.
   ///
   /// In en, this message translates to:

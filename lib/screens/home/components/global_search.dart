@@ -146,7 +146,7 @@ class _GlobalSearchSheetState extends ConsumerState<GlobalSearchSheet> {
               children: [
                 for (final type in DataTableRecordType.values)
                   ChoiceChip(
-                    label: Text(type.label),
+                    label: Text(type.localizedLabel(l10n)),
                     selected: type == _type,
                     onSelected: (_) => _selectType(type),
                   ),

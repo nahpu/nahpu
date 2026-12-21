@@ -12813,6 +12813,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataTableColumnHeaders => 'Column headers';
 
   @override
+  String get dataTableHeaderNahpuKeys => 'NAHPU keys';
+
+  @override
+  String get dataTableHeaderFieldNames => 'Field names';
+
+  @override
+  String get dataTableHeaderDarwinCore => 'Darwin Core';
+
+  @override
   String get dataTableDwcOnly => 'Darwin Core-mapped columns only';
 
   @override

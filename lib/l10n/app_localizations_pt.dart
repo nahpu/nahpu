@@ -12956,6 +12956,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataTableColumnHeaders => 'Cabeçalhos de coluna';
 
   @override
+  String get dataTableHeaderNahpuKeys => 'Chaves NAHPU';
+
+  @override
+  String get dataTableHeaderFieldNames => 'Nomes dos campos';
+
+  @override
+  String get dataTableHeaderDarwinCore => 'Darwin Core';
+
+  @override
   String get dataTableDwcOnly => 'Apenas colunas mapeadas para Darwin Core';
 
   @override
